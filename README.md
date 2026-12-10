@@ -21,14 +21,15 @@ Projet IDL M1 Informatique, UBO Brest, groupe **Fitamine** (encadrant : J.-P. Ba
 
 Chemin d'une modification : `feat/...` → Pull Request vers `alpha` → vérification → Pull Request `alpha` → `master`.
 
-## Prérequis
+## Installation : deux possibilités
 
-- [Git](https://git-scm.com/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (lancé avant les commandes ci-dessous)
+| | Avec Docker | Sans Docker |
+|---|---|---|
+| Pour qui | La machine des démonstrations et des vérifications sur `alpha` | Le développement de chaque partie |
+| À installer | Git, Docker Desktop | Git, PHP 8.2, Composer, Node LTS, MySQL (WAMP ou XAMPP) |
+| Base de données | Conteneur `db` (créé automatiquement) | Votre MySQL local, base `myfitamine` à créer |
 
-PHP, Composer, Node et MySQL n'ont **pas** besoin d'être installés sur votre PC : tout tourne dans Docker.
-
-## Premier lancement
+Dans les deux cas, on commence par :
 
 ```bash
 git clone https://github.com/RayL4D/MyFitamine.git
@@ -38,7 +39,43 @@ cd MyFitamine
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
 # Sous PowerShell : Copy-Item backend\.env.example backend\.env  (idem pour le frontend)
+```
 
+### Sans Docker
+
+Prérequis :
+
+- **PHP 8.2** avec les extensions `intl`, `mysqli`, `curl`, `mbstring` (sous WAMP : clic sur l'icône → PHP → Extensions PHP). Vérifier avec `php -v` et `php -m`.
+- **Composer** (`composer -V`), **Node LTS** (`node -v`).
+- **MySQL** démarré, avec une base vide `myfitamine` (à créer dans phpMyAdmin).
+- `backend/.env` : garder les valeurs par défaut (`localhost`, `root`, mot de passe vide), ou les adapter à votre MySQL.
+
+Lancement, dans deux terminaux :
+
+```bash
+# Terminal 1 : API sur http://localhost:8080
+cd backend
+composer install
+php spark migrate --all
+php spark serve
+
+# Terminal 2 : application sur http://localhost:5173
+cd frontend
+npm install
+npm run dev
+```
+
+Le frontend envoie automatiquement les appels `/api` vers `localhost:8080`, rien d'autre à régler.
+
+> Erreur SSL (cURL error 60) lors d'un appel vers un service externe : téléchargez https://curl.se/ca/cacert.pem et indiquez son chemin dans le `php.ini` utilisé par `php --ini` (`curl.cainfo` et `openssl.cafile`).
+
+### Avec Docker
+
+Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/), lancé avant les commandes. Sous Windows, WSL 2 et la virtualisation doivent être activés, et il faut 10 à 15 Go libres.
+
+Dans `backend/.env`, mettre : `hostname = db`, `username = myfitamine`, `password = myfitamine`. Puis :
+
+```bash
 docker compose up -d --build
 docker compose exec backend php spark migrate --all
 ```
@@ -54,7 +91,12 @@ Le premier lancement prend quelques minutes (téléchargement des images, `compo
 
 > Si un port est déjà pris, arrêtez ce qui l'utilise (`php spark serve`, `npm run dev` lancé hors Docker, Apache de WAMP…).
 
-## Commandes utiles
+> **Référence** : en cas de différence de comportement, c'est la version Docker (machine de démonstration) qui fait foi.
+
+## Commandes utiles (Docker)
+
+Sans Docker, mêmes commandes sans le préfixe `docker compose exec backend` / `frontend`, lancées dans le dossier `backend/` ou `frontend/`.
+
 
 ```bash
 docker compose up -d                 # démarrer
