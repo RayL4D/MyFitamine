@@ -33,6 +33,27 @@ class ServiceMessages
         return $erreurs;
     }
 
+    /**
+     * Crée un groupe de discussion avec son ou sa créateur·rice et les membres choisi·es.
+     * @return array{erreurs: Erreur[], id: int|null}
+     */
+    public function creerGroupe(int $idCreateur, string $nom, array $idsMembres): array
+    {
+        $autres  = array_values(array_unique(array_diff(array_map('intval', $idsMembres), [$idCreateur])));
+        $erreurs = $this->verificateur->verifierCreationGroupe(
+            $this->depot->adherent($idCreateur), $nom, $autres, $this->depot->adherentsExistants($autres));
+
+        if ($erreurs !== []) {
+            return ['erreurs' => $erreurs, 'id' => null];
+        }
+
+        $participants = [$idCreateur, ...$autres];
+        $id           = $this->depot->creerGroupe(trim($nom), $participants);
+        $this->diffuseur->conversationCreee($id, $participants);
+
+        return ['erreurs' => [], 'id' => $id];
+    }
+
     /** @return Erreur[] */
     public function supprimer(int $idDemandeur, int $idMessage): array
     {

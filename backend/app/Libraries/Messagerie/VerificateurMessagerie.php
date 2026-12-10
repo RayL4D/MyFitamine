@@ -85,6 +85,34 @@ class VerificateurMessagerie
             : [];
     }
 
+    /**
+     * Création d'un groupe de discussion (tout·e adhérent·e peut en créer un).
+     * @param array|null $createur   adhérent·e qui crée le groupe (null si inconnu·e)
+     * @param int[]      $idsMembres autres membres choisis (sans le ou la créateur·rice)
+     * @param int[]      $idsConnus  parmi eux, ceux qui existent dans la base
+     */
+    public function verifierCreationGroupe(?array $createur, string $nom, array $idsMembres, array $idsConnus): array
+    {
+        $erreurs = [];
+        $ctx     = ContexteErreur::CREATION;
+        $nom     = trim($nom);
+
+        if ($createur === null) {
+            $erreurs[] = new Erreur(TypeErreur::ADHERENT_INCONNU, $ctx, "Cet·te adhérent·e n'existe pas.");
+        }
+        if ($nom === '' || mb_strlen($nom) > 100) {
+            $erreurs[] = new Erreur(TypeErreur::NOM_INVALIDE, $ctx, 'Le nom du groupe doit faire entre 1 et 100 caractères.');
+        }
+        if ($idsMembres === []) {
+            $erreurs[] = new Erreur(TypeErreur::MEMBRES_MANQUANTS, $ctx, 'Choisissez au moins une autre personne.');
+        }
+        if (count($idsConnus) !== count($idsMembres)) {
+            $erreurs[] = new Erreur(TypeErreur::ADHERENT_INCONNU, $ctx, "Un·e des membres choisi·es n'existe pas.");
+        }
+
+        return $erreurs;
+    }
+
     /** Marquer une conversation comme lue : il faut en être membre */
     public function verifierLecture(?array $participation): array
     {

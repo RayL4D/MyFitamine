@@ -40,6 +40,26 @@
 .pastille { flex: none; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--rouge); color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
 .ligne.non-lue .apercu { color: var(--bleu-nuit); font-weight: 600; }
 .ligne.non-lue .ligne-date { color: var(--bleu-fort); font-weight: 600; }
+.titre-section { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nouveau-groupe { width: min(480px, 100%); max-height: calc(100dvh - 32px); }
+.modale-entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.champ { display: flex; flex-direction: column; gap: 6px; min-height: 0; font-size: 13px; color: var(--encre-douce); }
+.champ input { height: 44px; padding: 0 12px; border: 1px solid var(--trait-fort); border-radius: 8px; font: inherit; font-size: 15px; color: var(--encre); background: var(--surface); }
+.recherche { position: relative; display: flex; align-items: center; }
+.recherche svg { position: absolute; left: 12px; color: var(--encre-douce); }
+.recherche input { width: 100%; padding-left: 36px; }
+.liste-membres { max-height: 260px; overflow-y: auto; border: 1px solid var(--trait); border-radius: 8px; }
+.membre { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--trait); background: none; color: var(--encre); font-size: 15px; text-align: left; cursor: pointer; }
+.membre:last-child { border-bottom: 0; }
+.membre:hover, .membre.coche { background: var(--bleu-clair); }
+.membre .avatar { width: 32px; height: 32px; font-size: 12px; }
+.membre-nom { flex: 1; }
+.case { flex: none; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--trait-fort); border-radius: 6px; color: #FFF; }
+.membre.coche .case { background: var(--bleu-fort); border-color: var(--bleu-fort); }
+.nouveau-groupe .erreurs { margin: 0; }
+.bouton-principal { height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--bleu-fort); color: #FFF; font-weight: 700; cursor: pointer; }
+.bouton-principal:hover { background: var(--bleu-nuit); }
+.bouton-principal:disabled { opacity: .6; cursor: default; }
 .bouton-cloche { margin-left: auto; flex: none; color: var(--bleu-nuit); }
 .bandeau-notifs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--trait); border-radius: 12px; background: var(--surface); font-size: 12px; line-height: 16px; color: var(--encre-douce); }
 .erreur-notifs { flex-basis: 100%; color: #B42318; }

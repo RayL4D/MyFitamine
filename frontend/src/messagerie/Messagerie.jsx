@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, BellOff, RefreshCw } from 'lucide-react'
+import { Bell, BellOff, Plus, RefreshCw } from 'lucide-react'
 import { getConversations, marquerLu } from './api'
 import { pusher } from './pusher'
 import Conversation from './Conversation'
+import NouveauGroupe from './NouveauGroupe'
 import { dateCourte, initiales, nomCourt } from './outils'
 import { activerPush, permissionPush, raisonIndisponible } from './notifications'
 import './Messagerie.css'
@@ -47,10 +48,27 @@ function Messagerie({ moi, onChanger }) {
   const idActiveRef = useRef(null) // conversation ouverte, lue par les écouteurs Pusher
   const [permission, setPermission] = useState(permissionPush)
   const [erreurPush, setErreurPush] = useState('')
+  const [creation, setCreation] = useState(false)
 
   useEffect(() => {
     getConversations(moi.id).then(setConversations)
   }, [moi.id])
+
+  // Temps réel : quand quelqu'un nous ajoute à un nouveau groupe, la liste se recharge
+  useEffect(() => {
+    const nom = `adherent-${moi.id}`
+    const chaine = pusher.subscribe(nom)
+    const surNouvelle = () => getConversations(moi.id).then(setConversations)
+    chaine.bind('nouvelle-conversation', surNouvelle)
+    return () => { chaine.unbind('nouvelle-conversation', surNouvelle); pusher.unsubscribe(nom) }
+  }, [moi.id])
+
+  // Groupe créé : on recharge la liste et on l'ouvre
+  async function groupeCree(idConv) {
+    setCreation(false)
+    setConversations(await getConversations(moi.id))
+    ouvrir(idConv)
+  }
 
   // Notifications déjà autorisées : on rattache ce navigateur au compte choisi
   useEffect(() => {
@@ -131,7 +149,12 @@ function Messagerie({ moi, onChanger }) {
         <BandeauNotifications permission={permission} erreur={erreurPush} onActiver={activerNotifications} />
         <ListeConversations titre="Canaux" items={canaux} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
         <p className="aide">Un canal est créé pour chaque groupe du club. Seul·es les modérateur·rices du canal y publient.</p>
-        <ListeConversations titre="Groupes de discussion" items={groupes} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
+        <div className="titre-section">
+          <h3>Groupes de discussion</h3>
+          <button className="bouton-lien" onClick={() => setCreation(true)}><Plus size={14} />Nouveau groupe</button>
+        </div>
+        <ListeConversations items={groupes} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
+        {groupes.length === 0 && <p className="aide">Aucun groupe pour l'instant. Créez-en un pour discuter avec d'autres adhérent·es.</p>}
       </aside>
 
       <section className="zone">
@@ -139,6 +162,7 @@ function Messagerie({ moi, onChanger }) {
           ? <Conversation key={active.id} conv={active} moi={moi} onRetour={fermer} onNotifications={surNotifications} />
           : <p className="vide">Choisissez une conversation.</p>}
       </section>
+      {creation && <NouveauGroupe moi={moi} onFermer={() => setCreation(false)} onCree={groupeCree} />}
     </div>
   )
 }
@@ -163,7 +187,7 @@ function ListeConversations({ titre, items, idActive, moi, onOuvrir }) {
   if (items.length === 0) return null
   return (
     <>
-      <h3>{titre}</h3>
+      {titre && <h3>{titre}</h3>}
       <div className="carte-liste">
         {items.map((c) => {
           const auteur = Number(c.dernier_auteur_id) === moi.id ? 'Vous' : nomCourt(c.dernier_auteur)
