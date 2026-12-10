@@ -1,0 +1,126 @@
+/* Styles des sondages de la messagerie (couleurs de src/App.css).
+   Toutes les classes commencent par « sondage- » pour ne pas gêner les autres parties. */
+
+.sondage-icone { width: 20px; height: 20px; flex: none; }
+.sondage-masque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Carte d'un sondage dans le fil ---------- */
+.sondage-ligne { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.sondage-carte {
+  width: min(460px, 100%); padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px;
+  background: var(--surface); border: 1px solid var(--trait); border-radius: 12px;
+}
+.sondage-entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sondage-auteur { font-size: 13px; font-weight: 700; color: var(--bleu-fort); }
+.sondage-badge { padding: 3px 8px; border-radius: 6px; background: var(--bleu-clair); color: var(--bleu-fort); font-size: 13px; font-weight: 700; }
+.sondage-question { font-size: 16px; font-weight: 700; color: var(--encre); }
+
+.sondage-options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sondage-option {
+  position: relative; overflow: hidden; width: 100%; min-height: 44px; padding: 0 12px;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface); border: 1px solid var(--trait-fort); border-radius: 6px;
+  color: var(--encre); font: inherit; font-size: 15px; text-align: left;
+}
+button.sondage-option { cursor: pointer; }
+button.sondage-option:hover:not(:disabled) { border-color: var(--bleu-fort); background: var(--bleu-clair); }
+button.sondage-option:focus-visible { outline: 2px solid var(--bleu-fort); outline-offset: 2px; }
+button.sondage-option:disabled { cursor: wait; opacity: .7; }
+.sondage-radio { width: 18px; height: 18px; flex: none; border: 1.5px solid var(--trait-fort); border-radius: 50%; }
+
+/* Résultats : la barre bleu clair remplit le fond selon le pourcentage */
+.sondage-option.resultat { border-color: var(--trait-fort); }
+.sondage-option.resultat.choisie { border: 2px solid var(--bleu-fort); padding: 0 11px; }
+.sondage-barre { position: absolute; inset: 0 auto 0 0; background: var(--bleu-clair); transition: width .3s; }
+.sondage-option > :not(.sondage-barre) { position: relative; }
+.sondage-option.choisie .sondage-icone { color: var(--bleu-fort); }
+.sondage-sans-icone { width: 20px; flex: none; }
+.sondage-libelle { flex: 1; }
+.sondage-compte { font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+.sondage-infos { font-size: 12px; line-height: 16px; color: var(--encre-douce); }
+.sondage-heure { font-size: 12px; color: var(--encre-douce); }
+.sondage-note {
+  align-self: center; padding: 4px 14px; border: 1px dashed var(--trait-fort); border-radius: 999px;
+  background: var(--surface); color: var(--encre-douce); font-size: 13px; text-align: center;
+}
+
+/* ---------- Bouton « Créer un sondage » de la zone de saisie ---------- */
+.sondage-bouton-creer {
+  height: 44px; padding: 0 16px; flex: none; border: 1px solid var(--bleu-fort); border-radius: 8px;
+  background: var(--surface); color: var(--bleu-fort); font-weight: 700; cursor: pointer;
+}
+.sondage-bouton-creer:hover { background: var(--bleu-clair); }
+.sondage-texte-court { display: none; }
+/* Le champ de saisie peut rétrécir pour laisser la place au bouton (sinon « Envoyer » sort de l'écran sur mobile) */
+.saisie-ligne .sondage-bouton-creer ~ input { min-width: 0; }
+
+/* ---------- Fenêtre « Créer un sondage » ---------- */
+.sondage-dialogue {
+  width: min(480px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0;
+  border: 0; border-radius: 12px; background: var(--surface); color: var(--encre);
+  box-shadow: 0 12px 40px rgba(31, 78, 121, .25);
+}
+.sondage-dialogue::backdrop { background: rgba(30, 35, 41, .45); }
+.sondage-form { display: flex; flex-direction: column; max-height: inherit; }
+.sondage-form-entete { display: flex; align-items: center; gap: 12px; padding: 24px 24px 0; }
+.sondage-form-entete h2 { color: var(--bleu); font-size: 21px; line-height: 28px; }
+.sondage-form-entete small { display: none; }
+.sondage-fermer { display: none; }
+.sondage-form-corps { padding: 16px 24px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+
+.sondage-champ { display: flex; flex-direction: column; gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.sondage-champ > span, .sondage-champ legend { font-size: 13px; font-weight: 700; padding: 0; margin-bottom: 8px; }
+.sondage-champ > span { margin-bottom: 0; }
+.sondage-champ input {
+  width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--trait-fort); border-radius: 6px;
+  font: inherit; font-size: 15px; color: var(--encre); background: var(--surface);
+}
+.sondage-champ input:focus { outline: 2px solid var(--bleu-fort); outline-offset: 1px; }
+.sondage-champ-reponse { position: relative; }
+.sondage-champ-reponse input { padding-right: 44px; }
+.sondage-champ-reponse button {
+  position: absolute; right: 4px; top: 4px; width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 6px; background: none; color: var(--encre-douce); cursor: pointer;
+}
+.sondage-champ-reponse button:hover:not(:disabled) { background: var(--surface-alt); color: var(--rouge); }
+.sondage-champ-reponse button:disabled { opacity: .35; cursor: not-allowed; }
+.sondage-ajouter {
+  align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 6px 2px;
+  border: 0; background: none; color: var(--bleu-fort); font: inherit; font-weight: 700; cursor: pointer;
+}
+
+.sondage-info {
+  display: flex; gap: 10px; padding: 14px; border-radius: 8px;
+  background: var(--bleu-clair); color: var(--encre); font-size: 14px; line-height: 20px;
+}
+.sondage-info .sondage-icone { color: var(--bleu-fort); }
+.sondage-erreurs { padding: 10px 12px; border-radius: 8px; background: var(--rouge-clair); color: var(--rouge); font-size: 13px; }
+
+.sondage-form-pied { display: flex; justify-content: flex-end; gap: 12px; padding: 0 24px 24px; }
+.sondage-annuler { height: 44px; padding: 0 12px; border: 0; background: none; color: var(--bleu-fort); font: inherit; font-weight: 700; cursor: pointer; }
+.sondage-publier {
+  height: 44px; padding: 0 16px; border: 0; border-radius: 8px;
+  background: var(--bleu-fort); color: #FFF; font: inherit; font-weight: 700; cursor: pointer;
+}
+.sondage-publier:hover { background: var(--bleu-nuit); }
+.sondage-publier:disabled { opacity: .6; cursor: wait; }
+
+/* ---------- Mobile (même seuil que la messagerie) : fenêtre en plein écran ---------- */
+@media (max-width: 700px) {
+  .sondage-bouton-creer { padding: 0 10px; font-size: 14px; }
+  .sondage-texte-long { display: none; }
+  .sondage-texte-court { display: inline; }
+  .sondage-dialogue { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; background: var(--surface-alt); }
+  .sondage-form { height: 100%; }
+  .sondage-form-entete { padding: 12px 16px; background: var(--bleu-nuit); color: #FFF; }
+  .sondage-form-entete h2 { color: #FFF; }
+  .sondage-form-entete small { display: block; color: #FFF; opacity: .85; }
+  .sondage-fermer { display: flex; border: 0; background: none; color: #FFF; padding: 6px; cursor: pointer; }
+  .sondage-fermer .sondage-icone { width: 24px; height: 24px; }
+  .sondage-form-corps { flex: 1; padding: 16px; }
+  .sondage-form-pied { padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--trait); }
+  .sondage-annuler { display: none; }
+  .sondage-publier { flex: 1; }
+}

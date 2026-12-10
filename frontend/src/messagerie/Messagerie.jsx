@@ -6,10 +6,14 @@ import Conversation from './Conversation'
 import { dateCourte, initiales, nomCourt } from './outils'
 import './Messagerie.css'
 
-// Comptes de démo (mêmes id que les seeders DemoSocle et DemoMessagerie)
+// Comptes de démo (mêmes id que les seeders DemoSocle, DemoMessagerie et DemoSondages)
 const ADHERENTS = [
   { id: 2, nom: 'Julie Lemoine', role: 'Modératrice du canal Équipe Seniors' },
   { id: 3, nom: 'Kevin Simon', role: 'Adhérent' },
+  // Ajoutés pour les sondages (canal Équipe U15 de DemoSondages)
+  { id: 1, nom: 'Marc Dupont', role: 'Modérateur du canal Équipe U15' },
+  { id: 7, nom: 'Léa Martin', role: 'Joueuse U15 (14 ans)' },
+  { id: 8, nom: 'Nathan Moreau', role: 'Joueur U15 (15 ans)' },
 ]
 
 /* Point d'entrée de la partie Messagerie (déclaré dans src/parties.js) */

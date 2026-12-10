@@ -22,4 +22,9 @@ $routes->group('api', static function ($routes) {
     $routes->get('votes/apercu-votants', 'Api\Vote::apercuVotants');
     $routes->post('votes', 'Api\Vote::creer');
     $routes->post('votes/(:num)/bulletins', 'Api\Vote::voter/$1');
+
+    // Sondages
+    $routes->get('conversations/(:num)/sondages', 'Api\Sondages::liste/$1');
+    $routes->post('conversations/(:num)/sondages', 'Api\Sondages::creer/$1');
+    $routes->post('sondages/(:num)/reponses', 'Api\Sondages::repondre/$1');
 });

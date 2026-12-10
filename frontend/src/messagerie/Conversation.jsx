@@ -3,6 +3,11 @@ import { ChevronLeft, Copy, Lock, Plus, Reply, SendHorizontal, Trash2, X } from 
 import { getMessages, publierMessage, supprimerMessage } from './api'
 import { pusher } from './pusher'
 import { copierTexte, ecranTactile, heure, initiales, libelleJour, nomCourt } from './outils'
+// Sondages (partie de François SINER, voir docs/INTERFACE-SONDAGES.md)
+import CarteSondage from '../sondages/CarteSondage'
+import CreerSondage from '../sondages/CreerSondage'
+import { useSondages } from '../sondages/useSondages'
+import { melanger } from '../sondages/fil'
 
 const estVrai = (valeur) => Number(valeur) === 1
 
@@ -16,6 +21,9 @@ export default function Conversation({ conv, moi, onRetour }) {
   const [aSupprimer, setASupprimer] = useState(null) // message en attente de confirmation (web)
   const [info, setInfo] = useState('')
   const fin = useRef(null)
+  // Sondages : liste tenue à jour + fenêtre de création ouverte ou non
+  const { sondages, repondre: repondreSondage, rafraichir } = useSondages(Number(conv.id), moi.id)
+  const [creationSondage, setCreationSondage] = useState(false)
 
   const idConv = Number(conv.id)
   const estCanal = conv.type === 'canal'
@@ -51,7 +59,7 @@ export default function Conversation({ conv, moi, onRetour }) {
 
   useEffect(() => {
     fin.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages.length])
+  }, [messages.length, sondages.length])
 
   useEffect(() => {
     if (!info) return undefined
@@ -107,14 +115,25 @@ export default function Conversation({ conv, moi, onRetour }) {
       </header>
 
       <div className="messages">
-        {messages.length === 0 && <p className="vide">Aucun message pour l'instant.</p>}
-        {messages.map((m, i) => {
+        {messages.length === 0 && sondages.length === 0 && <p className="vide">Aucun message pour l'instant.</p>}
+        {melanger(messages, sondages).map((element, i, elements) => {
+          const nouveauJour = i === 0 || elements[i - 1].date.slice(0, 10) !== element.date.slice(0, 10)
+          const separateur = nouveauJour && <div className="jour"><span>{libelleJour(element.date)}</span></div>
+          if (element.sondage) {
+            return (
+              <div key={element.cle} className="message-bloc">
+                {separateur}
+                <CarteSondage sondage={element.sondage} moi={moi} typeConversation={conv.type}
+                  onRepondre={async (idSondage, idOption) => setErreurs(await repondreSondage(idSondage, idOption))} />
+              </div>
+            )
+          }
+          const m = element.message
           const moiAuteur = Number(m.auteur_id) === moi.id
           const supprime = estVrai(m.supprime)
-          const nouveauJour = i === 0 || messages[i - 1].date_envoi?.slice(0, 10) !== m.date_envoi?.slice(0, 10)
           return (
-            <div key={m.id} className="message-bloc">
-              {nouveauJour && <div className="jour"><span>{libelleJour(m.date_envoi)}</span></div>}
+            <div key={element.cle} className="message-bloc">
+              {separateur}
               <div className={`message-ligne ${moiAuteur ? 'a-droite' : ''}`}>
                 <div
                   className={`bulle ${moiAuteur ? 'envoyee' : 'recue'} ${supprime ? 'supprimee' : ''}`}
@@ -173,7 +192,7 @@ export default function Conversation({ conv, moi, onRetour }) {
             </div>
           )}
           <div className="saisie-ligne">
-            <button type="button" className="bouton-plus" aria-label="Plus d'options (joindre, sondage…)">
+            <button type="button" className="bouton-plus" onClick={() => setCreationSondage(true)} aria-label="Créer un sondage" title="Créer un sondage">
               <Plus size={22} />
             </button>
             <input
@@ -202,6 +221,11 @@ export default function Conversation({ conv, moi, onRetour }) {
           onSupprimer={() => supprimer(feuille)}
           onFermer={() => setFeuille(null)}
         />
+      )}
+
+      {creationSondage && (
+        <CreerSondage conv={conv} moi={moi} onFermer={() => setCreationSondage(false)}
+          onPublie={() => { setCreationSondage(false); rafraichir() }} />
       )}
 
       {aSupprimer && (
