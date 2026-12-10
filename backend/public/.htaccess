@@ -47,3 +47,9 @@ Options -Indexes
 # Disable server signature start
 ServerSignature Off
 # Disable server signature end
+
+# Documents : fichiers jusqu'à 20 Mo (PHP limite à 2 Mo par défaut sous Docker/Apache)
+<IfModule mod_php.c>
+	php_value upload_max_filesize 25M
+	php_value post_max_size 26M
+</IfModule>

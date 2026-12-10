@@ -177,10 +177,10 @@ Chaque décision reprend ce que la majorité des parties avait déjà construit.
 - [x] `role = 'bureau'` → `adherents.est_bureau` ; `evenements.annule` → `est_annule` (convention des booléens).
 - [x] Contraintes `CHECK` posées avec `$this->db->query(...)` : `paiements.montant > 0`, `evenements.fin > debut`.
 
-**Documents**
-- [ ] Ne plus créer `demo_users`, `groupes` ni `membres`.
-- [ ] `auteur_id`, `user_id`, `traitee_par`, `image_verifiee_par` → `adherents.id` ; `groupe_id` → `groupes.id`.
-- [ ] Rôle `bureau` → `adherents.est_bureau` ; `responsable` → `groupes.responsable_id` ; `mineur` et `droit_image` → `vue_adherents`. La colonne `demo` devient inutile : c'est `DemoSocle` qui fournit les profils de démo.
+**Documents** : fait dans la branche `feat/MB_Documents_0002` (migration `CreerDocuments`, voir [INTERFACE-DOCUMENTS.md](INTERFACE-DOCUMENTS.md)).
+- [x] Ne plus créer `demo_users`, `groupes` ni `membres`.
+- [x] `auteur_id`, `demandeur_id` (ex-`user_id`), `traitee_par`, `image_verifiee_par` → `adherents.id` ; `groupe_id` → `groupes.id`.
+- [x] Rôle `bureau` → `adherents.est_bureau` ; `responsable` → `groupes.responsable_id` ; `mineur` et `droit_image` → `vue_adherents`. La colonne `demo` est supprimée : c'est `DemoSocle` qui fournit les profils de démo.
 
 **Votes** : fait dans la branche `feat/FS_Vote_0001` (migration `CreerVote`, voir [INTERFACE-VOTE.md](INTERFACE-VOTE.md)).
 - [x] Ne plus créer `Adherent`, `Groupe` ni `Appartenance`. Supprimer la migration `AjouterBureauAdherent` (`est_bureau` est déjà dans le socle).
