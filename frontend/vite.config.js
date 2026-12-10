@@ -21,6 +21,8 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.js',
+      // Les modèles MediaPipe (partie Documents, ~15 Mo) sont chargés à la demande, pas mis en cache d'avance
+      injectManifest: { globIgnores: ['mediapipe/**'] },
       includeAssets: ['favicon.svg'],
       manifest: {
         name: 'MyFitamine',
