@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Libraries\Messagerie;
+
+use Config\Database;
+
+/**
+ * Accès aux données de la messagerie (rôle de l'AnnuaireConversations du diagramme).
+ * Toutes les requêtes SQL du module sont ici.
+ */
+class DepotMessagerie
+{
+    private $db;
+
+    public function __construct()
+    {
+        $this->db = Database::connect();
+    }
+
+    /** Conversations d'un·e adhérent·e, avec son rôle dans chacune */
+    public function conversationsDe(int $idAdherent): array
+    {
+        return $this->db->table('participations p')
+            ->select('c.id, c.nom, c.type, p.est_moderateur, p.notifications_actives')
+            ->join('conversations c', 'c.id = p.conversation_id')
+            ->where('p.adherent_id', $idAdherent)
+            ->orderBy('c.type, c.nom')
+            ->get()->getResultArray();
+    }
+
+    /** Messages d'une conversation ; un message supprimé (ou cité) affiche « Message supprimé » */
+    public function messages(int $idConversation): array
+    {
+        return $this->db->table('messages m')
+            ->select("m.id, m.auteur_id, CONCAT(a.prenom, ' ', a.nom) AS auteur,
+                      IF(m.supprime, 'Message supprimé', m.texte) AS texte,
+                      m.supprime, m.date_envoi, m.message_cite_id,
+                      IF(c.supprime, 'Message supprimé', c.texte) AS texte_cite,
+                      CONCAT(ac.prenom, ' ', ac.nom) AS auteur_cite", false)
+            ->join('adherents a', 'a.id = m.auteur_id')
+            ->join('messages c', 'c.id = m.message_cite_id', 'left')
+            ->join('adherents ac', 'ac.id = c.auteur_id', 'left')
+            ->where('m.conversation_id', $idConversation)
+            ->orderBy('m.date_envoi')
+            ->get()->getResultArray();
+    }
+
+    /** Participation d'un·e adhérent·e à une conversation (null si non membre), avec le type de conversation */
+    public function participation(int $idConversation, int $idAdherent): ?array
+    {
+        return $this->db->table('participations p')
+            ->select('p.*, c.type')
+            ->join('conversations c', 'c.id = p.conversation_id')
+            ->where(['p.conversation_id' => $idConversation, 'p.adherent_id' => $idAdherent])
+            ->get()->getRowArray();
+    }
+
+    /** Un message brut (null s'il n'existe pas) */
+    public function message(int $idMessage): ?array
+    {
+        return $this->db->table('messages')->where('id', $idMessage)->get()->getRowArray();
+    }
+
+    /** Un message mis en forme comme dans messages() (pour l'envoyer en temps réel) */
+    public function messageAffiche(int $idMessage): ?array
+    {
+        $message = $this->message($idMessage);
+        $liste   = $message ? $this->messages((int) $message['conversation_id']) : [];
+        $trouves = array_values(array_filter($liste, static fn ($m) => (int) $m['id'] === $idMessage));
+
+        return $trouves[0] ?? null;
+    }
+
+    public function ajouterMessage(int $idConversation, int $idAuteur, string $texte, ?int $idCite): int
+    {
+        $this->db->table('messages')->insert([
+            'conversation_id' => $idConversation,
+            'auteur_id'       => $idAuteur,
+            'texte'           => $texte,
+            'message_cite_id' => $idCite,
+            'date_envoi'      => date('Y-m-d H:i:s'),
+        ]);
+
+        return (int) $this->db->insertID();
+    }
+
+    public function marquerSupprime(int $idMessage): void
+    {
+        $this->db->table('messages')->where('id', $idMessage)->update(['supprime' => true]);
+    }
+}

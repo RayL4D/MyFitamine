@@ -1,0 +1,337 @@
+{
+  "info": {
+    "name": "MyFitamine · Messagerie",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Tests de l'API de messagerie (CodeIgniter 4). À lancer sur une base fraîche (DemoSocle puis DemoMessagerie). Julie Lemoine (id 2) modératrice du canal 1 « Équipe Seniors », Kevin Simon (id 3) simple membre ; conversation 2 = groupe de discussion « Covoiturage Seniors ». Messages de démo : 1-2 de Julie dans le canal, 3 et 5 de Kevin et 4 et 6 de Julie dans le groupe."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Lecture",
+      "item": [
+        {
+          "name": "Conversations de Kevin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adherents/3/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adherents",
+                "2",
+                "conversations"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Conversations de Julie",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adherents/2/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adherents",
+                "1",
+                "conversations"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Messages du canal Équipe Seniors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/1/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "1",
+                "messages"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Messages du groupe Covoiturage Seniors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/2/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "2",
+                "messages"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publication",
+      "item": [
+        {
+          "name": "OK · Julie (modératrice) publie dans le canal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/1/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "1",
+                "messages"
+              ]
+            },
+            "description": "Attendu : 200, événement nouveau-message sur conversation-1 dans Pusher.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auteur_id\": 2,\n  \"texte\": \"Convocation samedi 14 h\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REFUS · Kevin publie dans le canal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/1/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "1",
+                "messages"
+              ]
+            },
+            "description": "Attendu : 403 PAS_MODERATEUR (EX-MSG-01).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auteur_id\": 3,\n  \"texte\": \"Je peux écrire ?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "OK · Kevin écrit dans le groupe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/2/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "2",
+                "messages"
+              ]
+            },
+            "description": "Attendu : 200 (EX-MSG-02, tout membre écrit).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auteur_id\": 3,\n  \"texte\": \"Qui me prend samedi ?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "OK · Julie répond en citant le message 3 de Kevin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/2/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "2",
+                "messages"
+              ]
+            },
+            "description": "Cite le message 3 (celui de Kevin dans le groupe). Attendu : 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auteur_id\": 2,\n  \"texte\": \"Moi, à 13 h 45 !\",\n  \"message_cite_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "REFUS · Message vide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/2/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "2",
+                "messages"
+              ]
+            },
+            "description": "Attendu : 403 MESSAGE_VIDE.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auteur_id\": 2,\n  \"texte\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Suppression",
+      "item": [
+        {
+          "name": "REFUS · Kevin supprime le message de Julie dans le groupe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/messages/4/supprimer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "messages",
+                "4",
+                "supprimer"
+              ]
+            },
+            "description": "Kevin (3) essaie de supprimer le message 4 de Julie dans le groupe. Attendu : 403 PAS_AUTEUR (EX-MSG-04).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"demandeur_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "OK · Julie (modératrice) supprime un message du canal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/messages/1/supprimer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "messages",
+                "1",
+                "supprimer"
+              ]
+            },
+            "description": "Attendu : 200 et événement message-supprime ; le message devient « Message supprimé ».",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"demandeur_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
