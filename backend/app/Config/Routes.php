@@ -12,6 +12,10 @@ $routes->group('api', static function ($routes) {
     $routes->get('conversations/(:num)/messages', 'Api\Messagerie::messages/$1');
     $routes->post('conversations/(:num)/messages', 'Api\Messagerie::publier/$1');
     $routes->post('messages/(:num)/supprimer', 'Api\Messagerie::supprimer/$1');
+    $routes->get('push/cle-publique', 'Api\Messagerie::clePublique');
+    $routes->post('adherents/(:num)/abonnements-push', 'Api\Messagerie::abonner/$1');
+    $routes->post('conversations/(:num)/notifications', 'Api\Messagerie::notifications/$1');
+    $routes->post('conversations/(:num)/lu', 'Api\Messagerie::lu/$1');
 
     // Vote
     $routes->get('votes', 'Api\Vote::index');

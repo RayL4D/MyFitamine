@@ -55,4 +55,41 @@ class VerificateurMessagerie
             ? []
             : [new Erreur(TypeErreur::PAS_AUTEUR, $ctx, "Vous ne pouvez supprimer que vos propres messages.")];
     }
+
+    /**
+     * EX-MSG-03 : un appareil s'abonne aux notifications pour un·e adhérent·e existant·e.
+     *
+     * @param array|null $adherent   adhérent·e (null s'il ou elle n'existe pas)
+     * @param array      $abonnement endpoint et clés envoyés par le navigateur
+     */
+    public function verifierAbonnement(?array $adherent, array $abonnement): array
+    {
+        $ctx = ContexteErreur::ABONNEMENT;
+
+        if ($adherent === null) {
+            return [new Erreur(TypeErreur::ADHERENT_INCONNU, $ctx, "Cet·te adhérent·e n'existe pas.")];
+        }
+        $complet = str_starts_with((string) ($abonnement['endpoint'] ?? ''), 'https://')
+            && ($abonnement['p256dh'] ?? '') !== '' && ($abonnement['auth'] ?? '') !== '';
+
+        return $complet
+            ? []
+            : [new Erreur(TypeErreur::ABONNEMENT_INVALIDE, $ctx, "L'abonnement aux notifications envoyé par le navigateur est incomplet.")];
+    }
+
+    /** EX-MSG-03 : seul·e un·e membre règle les notifications d'une conversation */
+    public function verifierNotifications(?array $participation): array
+    {
+        return $participation === null
+            ? [new Erreur(TypeErreur::PAS_MEMBRE, ContexteErreur::NOTIFICATIONS, "Vous n'êtes pas membre de cette conversation.")]
+            : [];
+    }
+
+    /** Marquer une conversation comme lue : il faut en être membre */
+    public function verifierLecture(?array $participation): array
+    {
+        return $participation === null
+            ? [new Erreur(TypeErreur::PAS_MEMBRE, ContexteErreur::LECTURE, "Vous n'êtes pas membre de cette conversation.")]
+            : [];
+    }
 }

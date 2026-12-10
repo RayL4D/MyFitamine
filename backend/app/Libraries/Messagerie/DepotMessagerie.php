@@ -29,7 +29,9 @@ class DepotMessagerie
                       (SELECT COUNT(*) FROM participations x WHERE x.conversation_id = c.id AND x.est_moderateur) AS nb_moderateurs,
                       d.id AS dernier_id, d.auteur_id AS dernier_auteur_id, d.date_envoi AS dernier_date,
                       IF(d.supprime, 'Message supprimé', d.texte) AS dernier_texte,
-                      CONCAT(da.prenom, ' ', da.nom) AS dernier_auteur", false)
+                      CONCAT(da.prenom, ' ', da.nom) AS dernier_auteur,
+                      (SELECT COUNT(*) FROM messages n WHERE n.conversation_id = c.id AND n.id > COALESCE(p.dernier_lu_id, 0)
+                         AND n.auteur_id <> p.adherent_id AND NOT n.supprime) AS non_lus", false)
             ->join('conversations c', 'c.id = p.conversation_id')
             ->join('messages d', 'd.id = (SELECT MAX(m2.id) FROM messages m2 WHERE m2.conversation_id = c.id)', 'left', false)
             ->join('adherents da', 'da.id = d.auteur_id', 'left')
@@ -100,5 +102,66 @@ class DepotMessagerie
     public function marquerSupprime(int $idMessage): void
     {
         $this->db->table('messages')->where('id', $idMessage)->update(['supprime' => true]);
+    }
+
+    /** Une conversation (null si elle n'existe pas) */
+    public function conversation(int $idConversation): ?array
+    {
+        return $this->db->table('conversations')->where('id', $idConversation)->get()->getRowArray();
+    }
+
+    /** Un·e adhérent·e encore dans l'association (null sinon) */
+    public function adherent(int $idAdherent): ?array
+    {
+        return $this->db->table('adherents')->where(['id' => $idAdherent, 'deleted_at' => null])->get()->getRowArray();
+    }
+
+    // ---------- Notifications push (EX-MSG-03) ----------
+
+    /** Active ou coupe les notifications d'une conversation pour un·e adhérent·e */
+    public function changerNotifications(int $idConversation, int $idAdherent, bool $actives): void
+    {
+        $this->db->table('participations')
+            ->where(['conversation_id' => $idConversation, 'adherent_id' => $idAdherent])
+            ->update(['notifications_actives' => $actives]);
+    }
+
+    /** Tous les messages actuels de la conversation deviennent lus pour cet·te adhérent·e */
+    public function marquerLu(int $idConversation, int $idAdherent): void
+    {
+        $dernier = $this->db->table('messages')->selectMax('id')->where('conversation_id', $idConversation)->get()->getRow('id');
+        $this->db->table('participations')
+            ->where(['conversation_id' => $idConversation, 'adherent_id' => $idAdherent])
+            ->update(['dernier_lu_id' => $dernier]);
+    }
+
+    /** Enregistre l'abonnement d'un appareil ; un appareil déjà connu passe à l'adhérent·e connecté·e */
+    public function enregistrerAbonnement(int $idAdherent, string $endpoint, string $p256dh, string $auth): void
+    {
+        $this->db->table('abonnements_push')->where('endpoint', $endpoint)->delete();
+        $this->db->table('abonnements_push')->insert([
+            'adherent_id' => $idAdherent,
+            'endpoint'    => $endpoint,
+            'p256dh'      => $p256dh,
+            'auth'        => $auth,
+            'created_at'  => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    public function supprimerAbonnement(string $endpoint): void
+    {
+        $this->db->table('abonnements_push')->where('endpoint', $endpoint)->delete();
+    }
+
+    /** Appareils à prévenir : membres de la conversation, sauf l'auteur·rice, notifications activées */
+    public function abonnementsAPrevenir(int $idConversation, int $idAuteur): array
+    {
+        return $this->db->table('participations p')
+            ->select('ab.endpoint, ab.p256dh, ab.auth')
+            ->join('abonnements_push ab', 'ab.adherent_id = p.adherent_id')
+            ->where('p.conversation_id', $idConversation)
+            ->where('p.adherent_id !=', $idAuteur)
+            ->where('p.notifications_actives', true)
+            ->get()->getResultArray();
     }
 }

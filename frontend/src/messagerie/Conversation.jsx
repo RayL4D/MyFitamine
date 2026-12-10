@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, Copy, Lock, Plus, Reply, SendHorizontal, Trash2, X } from 'lucide-react'
-import { getMessages, publierMessage, supprimerMessage } from './api'
+import { Bell, BellOff, ChevronLeft, Copy, Lock, Plus, Reply, SendHorizontal, Trash2, X } from 'lucide-react'
+import { changerNotifications, getMessages, publierMessage, supprimerMessage } from './api'
 import { pusher } from './pusher'
 import { copierTexte, ecranTactile, heure, initiales, libelleJour, nomCourt } from './outils'
 // Sondages (partie de François SINER, voir docs/INTERFACE-SONDAGES.md)
@@ -12,7 +12,7 @@ import { melanger } from '../sondages/fil'
 const estVrai = (valeur) => Number(valeur) === 1
 
 /* ---------- Une conversation : messages en temps réel, envoi, réponse, suppression ---------- */
-export default function Conversation({ conv, moi, onRetour }) {
+export default function Conversation({ conv, moi, onRetour, onNotifications }) {
   const [messages, setMessages] = useState([])
   const [texte, setTexte] = useState('')
   const [cite, setCite] = useState(null)
@@ -92,6 +92,17 @@ export default function Conversation({ conv, moi, onRetour }) {
     setInfo('Texte copié')
   }
 
+  // Couper ou réactiver les notifications de cette conversation (pour moi seulement)
+  const notifsActives = estVrai(conv.notifications_actives ?? 1)
+  async function basculerNotifications() {
+    const reponse = await changerNotifications(idConv, moi.id, !notifsActives)
+    setErreurs(reponse.erreurs ?? [])
+    if (reponse.ok) {
+      onNotifications?.(idConv, !notifsActives)
+      setInfo(notifsActives ? 'Notifications coupées' : 'Notifications réactivées')
+    }
+  }
+
   const peutSupprimer = (m) => !estVrai(m.supprime) && (Number(m.auteur_id) === moi.id || moderateur)
 
   // Sur téléphone, toucher un message ouvre ses actions en bas de l'écran
@@ -112,6 +123,11 @@ export default function Conversation({ conv, moi, onRetour }) {
           <strong>{conv.nom}</strong>
           <small>{sousTitre}</small>
         </div>
+        <button className="bouton-icone bouton-cloche" onClick={basculerNotifications}
+          aria-label={notifsActives ? 'Couper les notifications' : 'Réactiver les notifications'}
+          title={notifsActives ? 'Couper les notifications' : 'Réactiver les notifications'}>
+          {notifsActives ? <Bell size={22} /> : <BellOff size={22} />}
+        </button>
       </header>
 
       <div className="messages">

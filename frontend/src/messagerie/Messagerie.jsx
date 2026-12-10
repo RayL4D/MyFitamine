@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
-import { BellOff, RefreshCw } from 'lucide-react'
-import { getConversations } from './api'
+import { useEffect, useRef, useState } from 'react'
+import { Bell, BellOff, RefreshCw } from 'lucide-react'
+import { getConversations, marquerLu } from './api'
 import { pusher } from './pusher'
 import Conversation from './Conversation'
 import { dateCourte, initiales, nomCourt } from './outils'
+import { activerPush, permissionPush, raisonIndisponible } from './notifications'
 import './Messagerie.css'
 
 // Comptes de démo (mêmes id que les seeders DemoSocle, DemoMessagerie et DemoSondages)
@@ -43,10 +44,29 @@ function ChoixAdherent({ onChoisir }) {
 function Messagerie({ moi, onChanger }) {
   const [conversations, setConversations] = useState([])
   const [idActive, setIdActive] = useState(null)
+  const idActiveRef = useRef(null) // conversation ouverte, lue par les écouteurs Pusher
+  const [permission, setPermission] = useState(permissionPush)
+  const [erreurPush, setErreurPush] = useState('')
 
   useEffect(() => {
     getConversations(moi.id).then(setConversations)
   }, [moi.id])
+
+  // Notifications déjà autorisées : on rattache ce navigateur au compte choisi
+  useEffect(() => {
+    if (permission !== 'granted') return
+    activerPush(moi.id).then((reponse) => setErreurPush(reponse.ok ? '' : reponse.erreurs.map((e) => e.detail).join(' ')))
+  }, [moi.id, permission])
+
+  async function activerNotifications() {
+    const reponse = await activerPush(moi.id)
+    setPermission(permissionPush())
+    setErreurPush(reponse.ok ? '' : reponse.erreurs.map((e) => e.detail).join(' '))
+  }
+
+  // Cloche d'une conversation : la liste garde le même réglage que l'en-tête
+  const surNotifications = (idConv, actives) => setConversations((avant) => avant.map((c) => (
+    Number(c.id) === idConv ? { ...c, notifications_actives: actives ? '1' : '0' } : c)))
 
   // Temps réel : l'aperçu du dernier message de chaque conversation se met à jour
   const ids = conversations.map((c) => c.id).join(',')
@@ -56,14 +76,21 @@ function Messagerie({ moi, onChanger }) {
       const chaine = pusher.subscribe(nom)
       const surNouveau = (m) => {
         if (!m.id) return
+        // Message d'un·e autre : lu tout de suite si la conversation est ouverte, sinon +1 non lu
+        const deQuelquUn = Number(m.auteur_id) !== moi.id
+        const ouverte = Number(id) === idActiveRef.current
+        if (deQuelquUn && ouverte) marquerLu(Number(id), moi.id)
+        const enPlus = deQuelquUn && !ouverte ? 1 : 0
         setConversations((avant) => avant.map((c) => (c.id === id
-          ? { ...c, dernier_id: m.id, dernier_auteur_id: m.auteur_id, dernier_auteur: m.auteur, dernier_texte: m.texte, dernier_date: m.date_envoi }
+          ? { ...c, dernier_id: m.id, dernier_auteur_id: m.auteur_id, dernier_auteur: m.auteur, dernier_texte: m.texte, dernier_date: m.date_envoi,
+              non_lus: Number(c.non_lus ?? 0) + enPlus }
           : c)))
       }
       const surSupprime = ({ id: idMessage }) => {
         setConversations((avant) => avant.map((c) => (Number(c.dernier_id) === Number(idMessage)
           ? { ...c, dernier_texte: 'Message supprimé' }
           : c)))
+        getConversations(moi.id).then(setConversations) // un message non lu supprimé ne compte plus
       }
       chaine.bind('nouveau-message', surNouveau)
       chaine.bind('message-supprime', surSupprime)
@@ -74,7 +101,20 @@ function Messagerie({ moi, onChanger }) {
       chaine.unbind('message-supprime', surSupprime)
       pusher.unsubscribe(nom)
     })
-  }, [ids])
+  }, [ids, moi.id])
+
+  // Ouvrir une conversation la marque comme lue
+  function ouvrir(idConv) {
+    idActiveRef.current = idConv
+    setIdActive(idConv)
+    setConversations((avant) => avant.map((c) => (Number(c.id) === idConv ? { ...c, non_lus: 0 } : c)))
+    marquerLu(idConv, moi.id)
+  }
+
+  function fermer() {
+    idActiveRef.current = null
+    setIdActive(null)
+  }
 
   const active = conversations.find((c) => Number(c.id) === idActive) ?? null
   const canaux = conversations.filter((c) => c.type === 'canal')
@@ -88,16 +128,33 @@ function Messagerie({ moi, onChanger }) {
           <button className="bouton-lien" onClick={onChanger}><RefreshCw size={14} />Changer</button>
         </div>
         <h2>Messagerie</h2>
-        <ListeConversations titre="Canaux" items={canaux} idActive={idActive} moi={moi} onOuvrir={setIdActive} />
+        <BandeauNotifications permission={permission} erreur={erreurPush} onActiver={activerNotifications} />
+        <ListeConversations titre="Canaux" items={canaux} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
         <p className="aide">Un canal est créé pour chaque groupe du club. Seul·es les modérateur·rices du canal y publient.</p>
-        <ListeConversations titre="Groupes de discussion" items={groupes} idActive={idActive} moi={moi} onOuvrir={setIdActive} />
+        <ListeConversations titre="Groupes de discussion" items={groupes} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
       </aside>
 
       <section className="zone">
         {active
-          ? <Conversation key={active.id} conv={active} moi={moi} onRetour={() => setIdActive(null)} />
+          ? <Conversation key={active.id} conv={active} moi={moi} onRetour={fermer} onNotifications={surNotifications} />
           : <p className="vide">Choisissez une conversation.</p>}
       </section>
+    </div>
+  )
+}
+
+// Propose d'activer les notifications, ou explique pourquoi c'est impossible ici
+function BandeauNotifications({ permission, erreur, onActiver }) {
+  if (permission === 'granted' && !erreur) return null
+  let contenu
+  if (permission === 'indisponible') contenu = <span>{raisonIndisponible()}</span>
+  else if (permission === 'denied') contenu = <span>Notifications bloquées : autorisez-les dans les réglages du site.</span>
+  else contenu = <button className="bouton-lien" onClick={onActiver}><Bell size={14} />Activer les notifications</button>
+  return (
+    <div className="bandeau-notifs">
+      <BellOff size={16} className="cloche" aria-hidden="true" />
+      {contenu}
+      {erreur && <small className="erreur-notifs">{erreur}</small>}
     </div>
   )
 }
@@ -110,8 +167,9 @@ function ListeConversations({ titre, items, idActive, moi, onOuvrir }) {
       <div className="carte-liste">
         {items.map((c) => {
           const auteur = Number(c.dernier_auteur_id) === moi.id ? 'Vous' : nomCourt(c.dernier_auteur)
+          const nonLus = Number(c.non_lus ?? 0)
           return (
-            <button key={c.id} className={`ligne ${Number(c.id) === idActive ? 'active' : ''}`} onClick={() => onOuvrir(Number(c.id))}>
+            <button key={c.id} className={`ligne ${Number(c.id) === idActive ? 'active' : ''} ${nonLus > 0 ? 'non-lue' : ''}`} onClick={() => onOuvrir(Number(c.id))}>
               <span className="avatar" aria-hidden="true">{initiales(c.nom)}</span>
               <span className="ligne-texte">
                 <span className="ligne-haut">
@@ -121,6 +179,7 @@ function ListeConversations({ titre, items, idActive, moi, onOuvrir }) {
                 <span className="ligne-bas">
                   <small className="apercu">{c.dernier_texte ? `${auteur} : ${c.dernier_texte}` : 'Aucun message'}</small>
                   {Number(c.notifications_actives) === 0 && <BellOff size={16} aria-label="Notifications coupées" className="cloche" />}
+                  {nonLus > 0 && <span className="pastille" aria-label={`${nonLus} message${nonLus > 1 ? 's' : ''} non lu${nonLus > 1 ? 's' : ''}`}>{nonLus > 99 ? '99+' : nonLus}</span>}
                 </span>
               </span>
             </button>

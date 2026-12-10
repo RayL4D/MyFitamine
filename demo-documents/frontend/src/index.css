@@ -1,0 +1,290 @@
+/* Couleurs de la charte graphique MyFitamine */
+:root {
+  --surface: #ffffff;
+  --surface-alt: #f4f7fb;
+  --brand-soft: #e8f1fa;
+  --line: #d5dce5;
+  --line-strong: #7d8a9a;
+  --ink: #1e2329;
+  --ink-muted: #5f6b78;
+  --brand: #3d85c6;
+  --brand-strong: #2c6ca8;
+  --brand-deep: #1f4e79;
+  --success: #2e7d32;
+  --success-soft: #e6f4e7;
+  --warning: #9a5b00;
+  --warning-soft: #fff3dc;
+  --danger: #c62828;
+  --danger-soft: #fdecec;
+  --rayon: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: var(--surface-alt);
+}
+
+h1 { font-size: 1.6rem; margin: 0 0 8px; color: var(--brand-deep); }
+h2 { font-size: 1.15rem; margin: 24px 0 8px; }
+
+:focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
+
+/* ---------- En-tête ---------- */
+.header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 24px; background: var(--brand-deep); color: #fff;
+}
+.header-gauche, .header-droite { display: flex; align-items: center; gap: 10px; }
+.logo { height: 36px; }
+.marque { font-weight: bold; font-size: 1.1rem; }
+.nav { display: flex; gap: 4px; }
+.nav a {
+  display: flex; align-items: center; gap: 6px;
+  color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 8px;
+}
+.nav a:hover { background: rgba(255, 255, 255, 0.12); }
+.nav a.active { background: var(--brand-strong); }
+.profil { display: flex; flex-direction: column; text-align: right; }
+.profil small { opacity: 0.85; }
+
+.contenu { max-width: 900px; margin: 0 auto; padding: 24px; }
+
+/* ---------- Boutons icônes ---------- */
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--brand-soft); }
+.icon-btn.principal { background: var(--brand-strong); border-color: var(--brand-strong); color: #fff; }
+.icon-btn.principal:hover { background: var(--brand-deep); }
+.icon-btn.danger { color: var(--danger); border-color: var(--danger); }
+.icon-btn.danger:hover { background: var(--danger-soft); }
+.icon-btn.sur-fonce { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+
+.actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ---------- Choix du rôle ---------- */
+.page-centre { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; }
+.logo-grand { height: 90px; }
+.cartes-roles { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+.carte-role {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: 190px; padding: 24px 16px; border-radius: var(--rayon);
+  border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+  color: var(--ink); font: inherit;
+}
+.carte-role svg { color: var(--brand-strong); }
+.carte-role:hover { border-color: var(--brand-strong); box-shadow: 0 4px 14px rgba(31, 78, 121, 0.15); }
+.carte-role span { color: var(--ink-muted); font-size: 0.9rem; }
+
+/* ---------- Listes et cartes ---------- */
+.titre-page { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+.recherche {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 16px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
+}
+.recherche input { border: none; outline: none; flex: 1; font: inherit; }
+
+.liste { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.ligne-doc {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--rayon);
+  text-decoration: none; color: var(--ink);
+}
+.ligne-doc:hover { border-color: var(--brand-strong); }
+.icone-doc { color: var(--brand-strong); flex-shrink: 0; }
+.ligne-texte { flex: 1; display: flex; flex-direction: column; }
+.ligne-texte small, .carte small { color: var(--ink-muted); }
+
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--rayon); padding: 14px 16px; }
+.carte p { margin: 8px 0 0; }
+.carte-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.reponse-bureau { background: var(--surface-alt); padding: 8px 10px; border-radius: 8px; }
+
+/* ---------- Badges ---------- */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; white-space: nowrap; }
+.badge.info { background: var(--brand-soft); color: var(--brand-deep); }
+.badge.ok { background: var(--success-soft); color: var(--success); }
+.badge.attente { background: var(--warning-soft); color: var(--warning); }
+.badge.danger { background: var(--danger-soft); color: var(--danger); }
+.badge.neutre { background: var(--surface-alt); color: var(--ink-muted); }
+
+/* ---------- Tableau des versions ---------- */
+.tableau { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--rayon); overflow: hidden; }
+.tableau th, .tableau td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.tableau th { background: var(--brand-soft); color: var(--brand-deep); }
+
+/* ---------- Onglets ---------- */
+.onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.onglets button {
+  background: none; border: none; padding: 10px 16px; font: inherit; cursor: pointer;
+  color: var(--ink-muted); border-bottom: 3px solid transparent;
+}
+.onglets button.actif { color: var(--brand-strong); border-bottom-color: var(--brand-strong); font-weight: bold; }
+
+/* ---------- Formulaires et modale ---------- */
+.modal-fond { position: fixed; inset: 0; background: rgba(30, 35, 41, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal { background: var(--surface); border-radius: 14px; padding: 20px; width: 100%; max-width: 480px; }
+.modal-entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.modal-entete h2 { margin: 0; }
+
+.formulaire { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.formulaire label { display: flex; flex-direction: column; gap: 4px; font-weight: bold; font-size: 0.95rem; }
+.formulaire input, .formulaire select, .formulaire textarea {
+  font: inherit; font-weight: normal; padding: 8px 10px;
+  border: 1px solid var(--line-strong); border-radius: 8px;
+}
+.compteur { font-weight: normal; color: var(--ink-muted); }
+.compteur.rouge { color: var(--danger); }
+
+.aide { color: var(--ink-muted); }
+.info { background: var(--brand-soft); color: var(--brand-deep); padding: 10px 12px; border-radius: 8px; margin: 0 0 12px; }
+.erreur { background: var(--danger-soft); color: var(--danger); padding: 10px 12px; border-radius: 8px; margin: 0; }
+
+.lien-retour { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-strong); text-decoration: none; margin-bottom: 16px; }
+
+/* ---------- Accès refusé ---------- */
+.vide { text-align: center; padding: 60px 16px; color: var(--ink-muted); }
+.vide svg { color: var(--danger); }
+.vide h1 { margin-top: 12px; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px;
+  background: var(--success); color: #fff; padding: 12px 18px; border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 700px) {
+  .header { flex-wrap: wrap; padding: 10px 12px; }
+  .nav { order: 3; width: 100%; overflow-x: auto; }
+  .profil { display: none; }
+  .contenu { padding: 16px; }
+}
+
+/* ---------- Ajouts : maquette complète ---------- */
+.badge { display: inline-flex; align-items: center; gap: 4px; }
+.badge.officiel { background: var(--brand-deep); color: #fff; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+/* Documents officiels mis en avant */
+.titre-section { display: flex; align-items: center; gap: 8px; color: var(--brand-deep); }
+.grille-officiels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.carte-officielle {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  padding: 16px; border-radius: var(--rayon); text-decoration: none; color: var(--ink);
+  background: var(--brand-soft); border: 1px solid var(--brand-light, #6fa8dc); border-left: 5px solid var(--brand-deep);
+}
+.carte-officielle:hover { box-shadow: 0 4px 14px rgba(31, 78, 121, 0.18); }
+.carte-officielle small { color: var(--ink-muted); }
+
+/* Filtres */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.chip {
+  padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--surface); font: inherit; cursor: pointer; color: var(--ink);
+}
+.chip.actif { background: var(--brand-strong); border-color: var(--brand-strong); color: #fff; }
+
+/* Blocs d'information colorés */
+.bloc { padding: 12px 14px; border-radius: var(--rayon); margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+.bloc p { margin: 0; }
+.bloc.ok { flex-direction: row; align-items: center; background: var(--success-soft); color: var(--success); }
+.bloc.attention { background: var(--warning-soft); color: var(--ink); border: 1px solid #e8c27a; }
+.bloc.attention svg { color: var(--warning); }
+.bloc.danger { background: var(--danger-soft); color: var(--danger); }
+.bloc-titre { display: flex; align-items: center; gap: 8px; }
+.liste-personnes { margin: 0; padding-left: 20px; }
+.liste-personnes li { margin: 2px 0; }
+
+/* Cases à cocher */
+.formulaire label.case, label.case {
+  flex-direction: row; align-items: center; gap: 8px; font-weight: normal;
+}
+label.case input { width: 18px; height: 18px; }
+
+.verifie { display: flex; align-items: center; gap: 4px; color: var(--success); margin-top: 2px; }
+.carte-retard { border-left: 5px solid var(--danger); }
+.carte-entete .actions { flex-shrink: 0; }
+
+/* Mes données */
+.fiche { display: flex; flex-direction: column; gap: 0; padding: 0; }
+.ligne-fiche { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.ligne-fiche:last-child { border-bottom: none; }
+.ligne-fiche span { color: var(--ink-muted); }
+.lecture-seule { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+
+/* ---------- Floutage des visages ---------- */
+.modal { max-width: 600px; max-height: 92vh; overflow-y: auto; }
+.floutage { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--rayon); background: var(--surface-alt); }
+.floutage-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.floutage canvas { width: 100%; height: auto; border-radius: 8px; cursor: crosshair; touch-action: none; background: #000; }
+.floutage small { color: var(--ink-muted); font-weight: normal; }
+.icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Bouton « Remettre la démo à zéro » sur l'accueil */
+.reinitialiser { display: flex; align-items: center; gap: 8px; margin-top: 24px; color: var(--ink-muted); }
+
+/* Motif de suppression affiché au demandeur */
+.reponse-bureau.supprime { background: var(--danger-soft); border-left: 4px solid var(--danger); }
+
+/* ================= Version mobile (comme la maquette Figma) ================= */
+@media (max-width: 700px) {
+  /* En-tête simplifié : logo + bouton changer de profil */
+  .header { padding: 8px 12px; flex-wrap: nowrap; }
+  .profil { display: none; }
+
+  /* Navigation en barre fixe en bas de l'écran */
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    display: flex; justify-content: space-around; width: auto; overflow: visible;
+    background: var(--brand-deep); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
+  }
+  .nav a { flex-direction: column; gap: 2px; padding: 6px 8px; font-size: 11px; }
+  .contenu { padding: 16px 12px 96px; }   /* place pour la barre du bas */
+
+  /* Bouton « + Déposer » flottant au-dessus de la barre */
+  .titre-page > .icon-btn.principal {
+    position: fixed; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60;
+    width: 56px; height: 56px; box-shadow: 0 6px 16px rgba(31, 78, 121, 0.35);
+  }
+
+  /* Boutons assez grands pour le doigt */
+  .icon-btn { width: 44px; height: 44px; }
+
+  /* Titres et actions du détail : les boutons passent sous le titre */
+  .titre-page { flex-direction: column; align-items: stretch; }
+  .titre-page .actions { justify-content: flex-start; }
+  h1 { font-size: 1.35rem; }
+
+  /* Documents officiels : défilement horizontal en cartes */
+  .grille-officiels { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .carte-officielle { min-width: 75%; scroll-snap-align: start; }
+
+  /* Liste : le badge de portée passe sous le titre */
+  .ligne-doc { flex-wrap: wrap; }
+
+  /* Tableau des versions : défilement horizontal */
+  .tableau { display: block; overflow-x: auto; white-space: nowrap; }
+
+  /* Fenêtres (dépôt, demande…) qui montent du bas, comme sur mobile */
+  .modal-fond { align-items: flex-end; padding: 0; }
+  .modal { max-width: none; border-radius: 16px 16px 0 0; max-height: 90vh; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+  /* 16 px évite le zoom automatique de l'iPhone dans les champs */
+  .formulaire input, .formulaire select, .formulaire textarea, .recherche input { font-size: 16px; }
+
+  /* Message vert au-dessus de la barre du bas */
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); width: calc(100% - 32px); justify-content: center; }
+
+  /* Accueil : cartes de profil en colonne */
+  .carte-role { width: 100%; flex-direction: row; justify-content: flex-start; padding: 16px; }
+}

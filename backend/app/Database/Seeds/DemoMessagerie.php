@@ -51,5 +51,8 @@ class DemoMessagerie extends Seeder
             ['id' => 6, 'conversation_id' => 2, 'auteur_id' => $julie, 'message_cite_id' => 5, 'supprime' => false,
              'texte' => 'Super, merci Kevin !', 'date_envoi' => $il_y_a(45)],
         ]);
+
+        // Au départ de la démo, tout est lu : les compteurs de non-lus partent de 0
+        $this->db->query('UPDATE participations p SET dernier_lu_id = (SELECT MAX(m.id) FROM messages m WHERE m.conversation_id = p.conversation_id)');
     }
 }
