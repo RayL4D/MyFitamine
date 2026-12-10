@@ -5,7 +5,9 @@
  *   2. ajoutez une ligne { id, nom, composant } dans PARTIES.
  */
 import Messagerie from './messagerie/Messagerie.jsx'
+import Vote from './vote/Vote.jsx'
 
 export const PARTIES = [
   { id: 'messagerie', nom: 'Messagerie', composant: Messagerie },
+  { id: 'vote', nom: 'Votes', composant: Vote },
 ]
