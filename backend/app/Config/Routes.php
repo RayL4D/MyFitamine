@@ -7,6 +7,12 @@ $routes->get('/', 'Home::index');
 
 // API REST : chaque partie ajoute ses routes dans ce groupe, sous un commentaire « // <Partie> »
 $routes->group('api', static function ($routes) {
+    // Messagerie
+    $routes->get('adherents/(:num)/conversations', 'Api\Messagerie::conversations/$1');
+    $routes->get('conversations/(:num)/messages', 'Api\Messagerie::messages/$1');
+    $routes->post('conversations/(:num)/messages', 'Api\Messagerie::publier/$1');
+    $routes->post('messages/(:num)/supprimer', 'Api\Messagerie::supprimer/$1');
+
     // Vote
     $routes->get('votes', 'Api\Vote::index');
     $routes->get('votes/parametres', 'Api\Vote::parametres');
