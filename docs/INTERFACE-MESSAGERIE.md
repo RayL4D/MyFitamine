@@ -121,6 +121,7 @@ Base : `http://localhost:8080/api` (côté React, appeler simplement `/api/...` 
 | POST | `/messages/{id}/supprimer` | `{ "demandeur_id": 1 }` | Idem |
 | GET | `/push/cle-publique` | – | `{ "cle": "<clé VAPID publique>" }` |
 | POST | `/adherents/{id}/abonnements-push` | Abonnement du navigateur (`{ endpoint, keys: { p256dh, auth } }`) | Idem |
+| POST | `/conversations/{id}/lu` | `{ "adherent_id": 3 }` | Idem (la conversation est lue : `non_lus` repasse à 0) |
 | POST | `/conversations/{id}/notifications` | `{ "adherent_id": 3, "actives": false }` | Idem (couper / réactiver pour cet·te adhérent·e) |
 
 ### Format d'une conversation

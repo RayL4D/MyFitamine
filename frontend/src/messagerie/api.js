@@ -23,5 +23,6 @@ export const supprimerMessage = (idMessage, idDemandeur) => poster(`/messages/${
 // Notifications push
 export const getClePubliquePush = () => lire('/push/cle-publique')
 export const abonnerPush = (idAdherent, abonnement) => poster(`/adherents/${idAdherent}/abonnements-push`, abonnement)
+export const marquerLu = (idConversation, idAdherent) => poster(`/conversations/${idConversation}/lu`, { adherent_id: idAdherent })
 export const changerNotifications = (idConversation, idAdherent, actives) =>
   poster(`/conversations/${idConversation}/notifications`, { adherent_id: idAdherent, actives })

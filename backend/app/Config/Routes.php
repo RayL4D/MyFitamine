@@ -15,6 +15,7 @@ $routes->group('api', static function ($routes) {
     $routes->get('push/cle-publique', 'Api\Messagerie::clePublique');
     $routes->post('adherents/(:num)/abonnements-push', 'Api\Messagerie::abonner/$1');
     $routes->post('conversations/(:num)/notifications', 'Api\Messagerie::notifications/$1');
+    $routes->post('conversations/(:num)/lu', 'Api\Messagerie::lu/$1');
 
     // Vote
     $routes->get('votes', 'Api\Vote::index');
