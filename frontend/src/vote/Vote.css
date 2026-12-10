@@ -1,0 +1,170 @@
+/*
+ * Styles de la partie Vote. Toutes les classes commencent par « vote- » (ou sont sous .vote)
+ * pour ne pas gêner les autres parties : les styles CSS s'appliquent à toute la page.
+ * Couleurs communes : variables de src/App.css. Couleurs propres au vote (charte MYF-CG-01) : ci-dessous.
+ */
+.vote {
+  --vote-vert: #2E7D32;
+  --vote-vert-clair: #E6F4E7;
+  --vote-orange: #9A5B00;
+  --vote-orange-clair: #FFF3DC;
+  --vote-violet: #6A4C9C;
+  --vote-violet-clair: #F1ECF8;
+  --vote-bleu-moyen: #6FA8DC;
+  --vote-encre-forte: #434343;
+  min-height: 100%;
+  background: var(--surface-alt);
+}
+
+/* ---------- Barre « Connecté en tant que » (connexion simulée) ---------- */
+.vote-compte { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--trait); font-size: 13px; color: var(--encre-douce); }
+.vote-compte select { height: 32px; max-width: 100%; border: 1px solid var(--trait-fort); border-radius: 4px; background: var(--surface); color: var(--encre); padding: 0 8px; font: inherit; }
+
+/* ---------- Mise en page ---------- */
+.vote-page { max-width: 1120px; margin: 0 auto; padding: 16px 16px 32px; }
+.vote-colonnes { display: flex; flex-direction: column; gap: 16px; }
+.vote-principal, .vote-lateral { width: 100%; }
+.vote-pile { display: flex; flex-direction: column; gap: 16px; }
+.vote-pile-serree { display: flex; flex-direction: column; gap: 8px; }
+.vote-grille-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+@media (min-width: 1024px) {
+  .vote-page { padding: 40px 16px; }
+  .vote-colonnes { flex-direction: row; align-items: flex-start; gap: 24px; }
+  .vote-principal { flex: 1 1 736px; min-width: 0; }
+  .vote-lateral { flex: 0 0 360px; }
+  .vote-grille-2 { grid-template-columns: 1fr 1fr; }
+  .vote-mobile-seulement { display: none; }
+}
+@media (max-width: 1023px) {
+  .vote-ordi-seulement { display: none; }
+}
+
+/* ---------- Textes ---------- */
+.vote-titre-page { color: var(--bleu); font-size: 24px; line-height: 32px; margin-bottom: 4px; }
+.vote-titre-carte { color: var(--bleu); font-size: 19px; line-height: 26px; }
+.vote-titre-detail { color: var(--bleu); font-size: 21px; line-height: 28px; margin-bottom: 4px; }
+.vote-titre-encart { color: var(--vote-encre-forte); font-size: 16px; line-height: 22px; }
+.vote-note { color: var(--encre-douce); font-size: 13px; line-height: 18px; }
+.vote-petit { color: var(--encre-douce); font-size: 12px; line-height: 16px; }
+.vote-texte-doux { color: var(--encre-douce); }
+.vote-texte-succes { color: var(--vote-vert); font-weight: 700; }
+.vote-texte-danger { color: var(--rouge); font-weight: 700; font-size: 13px; }
+@media (min-width: 1024px) {
+  .vote-titre-detail { font-size: 24px; line-height: 32px; }
+}
+
+/* ---------- En-tête de la liste ---------- */
+.vote-entete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.vote-actions-entete { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 1023px) {
+  .vote-actions-entete { width: 100%; flex-direction: column; }
+  .vote-actions-entete .vote-bouton { width: 100%; }
+}
+
+/* ---------- Onglets ---------- */
+.vote-onglets { display: flex; gap: 24px; border-bottom: 1px solid var(--trait); margin-bottom: 16px; overflow-x: auto; }
+.vote-onglets button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 0 0 10px; color: var(--encre-douce); cursor: pointer; white-space: nowrap; }
+.vote-onglets button.actif { border-bottom-color: var(--bleu-fort); color: var(--bleu-fort); font-weight: 700; }
+
+/* ---------- Cartes ---------- */
+.vote-carte { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--surface); border-radius: 8px; box-shadow: 0 1px 3px rgba(30, 35, 41, .08); }
+.vote-carte-large { gap: 16px; }
+@media (min-width: 1024px) {
+  .vote-carte-large { padding: 24px; }
+}
+.vote-carte-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ---------- Badges ---------- */
+.vote-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.vote-badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 4px; font-size: 13px; line-height: 18px; font-weight: 700; }
+.vote-point { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+.vote-badge-info { background: var(--bleu-clair); color: var(--bleu-fort); }
+.vote-badge-attention { background: var(--vote-orange-clair); color: var(--vote-orange); }
+.vote-badge-succes { background: var(--vote-vert-clair); color: var(--vote-vert); }
+.vote-badge-danger { background: var(--rouge-clair); color: var(--rouge); }
+.vote-badge-neutre { background: var(--trait); color: var(--vote-encre-forte); }
+.vote-badge-association { background: var(--vote-violet-clair); color: var(--vote-violet); }
+.vote-badge-groupe { background: var(--surface-alt); color: var(--vote-encre-forte); }
+
+/* ---------- Jauges ---------- */
+.vote-participation { display: flex; flex-direction: column; gap: 6px; }
+.vote-ligne-info { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 18px; }
+.vote-jauge { height: 10px; border: 1px solid var(--trait); border-radius: 999px; background: var(--surface); overflow: hidden; }
+.vote-jauge > div { height: 100%; background: var(--vote-bleu-moyen); transition: width .3s; }
+.vote-resultat-barre { display: flex; flex-direction: column; gap: 6px; }
+.vote-barre { display: flex; height: 10px; border-radius: 999px; background: var(--trait); overflow: hidden; }
+.vote-barre-pour { height: 100%; background: var(--vote-vert); }
+.vote-barre-contre { height: 100%; flex: 1; background: var(--rouge); }
+.vote-legende { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; line-height: 18px; }
+.vote-legende .vote-texte-danger { font-size: inherit; }
+
+/* ---------- Encadrés (succès, attention, info) ---------- */
+.vote-encadre { padding: 12px 16px; border-radius: 8px; border-left: 4px solid; font-size: 13px; line-height: 18px; }
+.vote-encadre strong { display: block; margin-bottom: 2px; }
+.vote-encadre-succes { background: var(--vote-vert-clair); border-color: var(--vote-vert); }
+.vote-encadre-succes strong { color: var(--vote-vert); }
+.vote-encadre-attention { background: var(--vote-orange-clair); border-color: var(--vote-orange); }
+.vote-encadre-attention strong { color: var(--vote-orange); }
+.vote-encadre-info { background: var(--bleu-clair); border-color: var(--bleu-fort); }
+.vote-encadre-info strong { color: var(--bleu-fort); }
+.vote-bandeau { padding: 12px; border-radius: 4px; margin-bottom: 16px; font-size: 13px; font-weight: 700; }
+.vote-bandeau-succes { background: var(--vote-vert-clair); color: var(--vote-vert); }
+.vote-bandeau-danger { background: var(--rouge-clair); color: var(--rouge); }
+
+/* ---------- Détail d'un vote ---------- */
+.vote-proposition { padding: 16px; border-radius: 4px; background: var(--surface-alt); }
+.vote-proposition strong { display: block; margin-bottom: 4px; font-size: 13px; }
+.vote-infos { margin: 0; }
+.vote-infos > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--trait); font-size: 13px; line-height: 18px; }
+.vote-infos dt { color: var(--encre-douce); }
+.vote-infos dd { margin: 0; font-weight: 700; text-align: right; }
+.vote-chiffre { display: flex; align-items: baseline; gap: 8px; }
+.vote-chiffre strong { color: var(--bleu); font-size: 32px; line-height: 40px; }
+.vote-lien-retour { display: inline-block; margin-bottom: 16px; background: none; border: 0; padding: 0; color: var(--bleu-fort); font-size: 13px; font-weight: 700; cursor: pointer; }
+.vote-lien-retour:hover { text-decoration: underline; }
+
+/* Boutons de vote : barre fixée en bas de l'écran sur mobile, dans la carte sur ordinateur */
+.vote-boutons-vote { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 1023px) {
+  .vote-boutons-vote { position: sticky; bottom: 0; margin: 0 -16px -16px; padding: 16px; background: var(--surface); border-top: 1px solid var(--trait); border-radius: 0 0 8px 8px; }
+  .vote-boutons-vote .vote-petit { text-align: center; }
+}
+@media (min-width: 1024px) {
+  .vote-boutons-vote { flex-direction: row; align-items: center; }
+}
+
+/* ---------- Boutons ---------- */
+.vote-bouton { height: 44px; padding: 0 16px; border: 1px solid var(--bleu-fort); border-radius: 8px; background: var(--bleu-fort); color: #FFF; font-weight: 700; cursor: pointer; }
+.vote-bouton:hover { background: var(--bleu-nuit); border-color: var(--bleu-nuit); }
+.vote-bouton:disabled { opacity: .6; cursor: default; }
+.vote-bouton-petit { height: 36px; padding: 0 12px; }
+.vote-bouton-contour { background: var(--surface); color: var(--bleu-fort); }
+.vote-bouton-contour:hover { background: var(--bleu-clair); color: var(--bleu-fort); border-color: var(--bleu-fort); }
+.vote-bouton-discret { background: transparent; border-color: transparent; color: var(--bleu-fort); }
+.vote-bouton-discret:hover { background: var(--bleu-clair); border-color: var(--bleu-clair); }
+.vote-boutons-form { display: flex; flex-direction: column-reverse; gap: 8px; }
+@media (min-width: 1024px) {
+  .vote-boutons-form { flex-direction: row; justify-content: flex-end; }
+}
+
+/* ---------- Formulaires ---------- */
+.vote-champ { display: flex; flex-direction: column; gap: 6px; }
+.vote-champ label, .vote-libelle { font-size: 13px; font-weight: 700; }
+.vote-champ input, .vote-champ select, .vote-champ textarea { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--trait-fort); border-radius: 4px; background: var(--surface); color: var(--encre); font: inherit; }
+.vote-champ textarea { padding: 12px; resize: vertical; }
+.vote-champ-verrouille { display: flex; align-items: center; height: 44px; padding: 0 12px; border: 1px solid var(--trait-fort); border-radius: 4px; background: var(--surface-alt); }
+.vote-types { display: grid; gap: 12px; }
+.vote-type { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--trait-fort); border-radius: 8px; background: var(--surface); text-align: left; cursor: pointer; }
+.vote-type strong { display: block; font-size: 16px; }
+.vote-type small { display: block; color: var(--encre-douce); font-size: 13px; }
+.vote-type.choisi { border: 2px solid var(--bleu-fort); background: var(--bleu-clair); }
+.vote-radio { flex: none; width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--trait-fort); border-radius: 999px; }
+.vote-type.choisi .vote-radio { border-color: var(--bleu-fort); background: radial-gradient(var(--bleu-fort) 0 4px, transparent 5px); }
+
+/* ---------- Fenêtre de confirmation ---------- */
+.vote-fenetre { width: min(440px, calc(100% - 32px)); border: 0; border-radius: 12px; padding: 24px; box-shadow: 0 12px 32px rgba(30, 35, 41, .25); }
+.vote-fenetre::backdrop { background: rgba(30, 35, 41, .45); }
+.vote-fenetre h2 { font-size: 19px; line-height: 26px; margin-bottom: 8px; }
+.vote-fenetre p { color: var(--encre-douce); margin-bottom: 20px; }
+.vote-fenetre-boutons { display: flex; justify-content: flex-end; gap: 8px; }

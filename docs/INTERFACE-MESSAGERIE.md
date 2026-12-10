@@ -123,8 +123,16 @@ Base : `http://localhost:8080/api` (côté React, appeler simplement `/api/...` 
 ### Format d'une conversation
 
 ```json
-{ "id": "1", "nom": "Équipe Seniors", "type": "canal", "est_moderateur": "1", "notifications_actives": "1" }
+{
+  "id": "1", "nom": "Équipe Seniors", "type": "canal",
+  "est_moderateur": "1", "notifications_actives": "1",
+  "nb_membres": "4", "nb_moderateurs": "1",
+  "dernier_id": "2", "dernier_auteur_id": "2", "dernier_auteur": "Julie Lemoine",
+  "dernier_texte": "Pensez à ramener vos chasubles, merci !", "dernier_date": "2026-12-10 19:39:02"
+}
 ```
+
+Les conversations sont triées de la plus récente à la plus ancienne (date du dernier message).
 
 ### Format d'un message
 
@@ -138,7 +146,8 @@ Base : `http://localhost:8080/api` (côté React, appeler simplement `/api/...` 
   "date_envoi": "2026-12-10 10:42:00",
   "message_cite_id": "3",
   "texte_cite": "Qui peut me prendre samedi… ?",
-  "auteur_cite": "Kevin Simon"
+  "auteur_cite": "Kevin Simon",
+  "auteur_moderateur": "1"
 }
 ```
 
@@ -165,7 +174,7 @@ Une collection Postman est disponible : `backend/postman/MyFitamine-Messagerie.p
 | `message-supprime` | `{ "id": 4 }` | Après une suppression réussie |
 
 - Côté serveur, publier un événement : `$pusher->trigger('conversation-' . $idConv, 'nom-evenement', $donnees)` (voir `DiffuseurPusher`).
-- Côté client, écouter : `pusher.subscribe('conversation-' + id).bind('nom-evenement', callback)` (voir `Conversation` dans `messagerie/Messagerie.jsx`).
+- Côté client, écouter : `pusher.subscribe('conversation-' + id).bind('nom-evenement', callback)` (voir `Conversation` dans `messagerie/Conversation.jsx`). Ne pas appeler `pusher.unsubscribe` dans une partie : la liste des conversations est déjà abonnée ; retirer seulement ses propres écouteurs avec `unbind(evenement, callback)`.
 - La clé **secrète** reste dans `backend/.env` ; le frontend n'utilise que la clé publique (`frontend/.env.local` : `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER`).
 
 ---
@@ -187,15 +196,21 @@ Les fonctions internes `lire(url)` et `poster(url, corps)` peuvent être réutil
 
 Exporte une instance unique `pusher` (à réutiliser, ne pas en créer une seconde).
 
-### `src/messagerie/Messagerie.jsx` – composants
+### Composants
 
-| Composant | Rôle |
-|---|---|
-| `PartieMessagerie` (export par défaut) | Choix du compte de démo (`moi = { id, nom, role }`), puis affichage de la messagerie |
-| `ChoixAdherent` | Écran qui remplace la connexion pour la démo |
-| `Messagerie` | Compte connecté, liste des canaux / groupes + conversation ouverte |
-| `ListeConversations` | Une liste (Canaux ou Groupes de discussion) |
-| `Conversation` | Fil de messages, abonnement Pusher, envoi, réponse, suppression |
+| Fichier | Composant | Rôle |
+|---|---|---|
+| `messagerie/Messagerie.jsx` | `PartieMessagerie` (export par défaut) | Choix du compte de démo (`moi = { id, nom, role }`), puis affichage de la messagerie |
+| | `ChoixAdherent` | Écran qui remplace la connexion pour la démo |
+| | `Messagerie` | Compte connecté, liste des canaux / groupes ; met à jour l'aperçu du dernier message en temps réel |
+| | `ListeConversations` | Une liste (Canaux ou Groupes de discussion) |
+| `messagerie/Conversation.jsx` | `Conversation` (export par défaut) | Fil de messages, abonnement Pusher, envoi, réponse, suppression |
+| | `FeuilleActions` | Mobile : actions d'un message (répondre, copier, supprimer) dans un panneau en bas de l'écran |
+| | `ConfirmationSuppression` | Ordinateur : fenêtre de confirmation avant suppression |
+| `messagerie/outils.js` | – | Mise en forme : `nomCourt`, `initiales`, `dateCourte`, `libelleJour`, `copierTexte`, `ecranTactile` |
+
+Icônes : librairie **lucide-react** (`import { Reply } from 'lucide-react'`).
+Sur ordinateur, les actions d'un message apparaissent au survol ; sur écran tactile (`@media (hover: none)`), on touche le message pour ouvrir ses actions.
 
 Props de `Conversation` : `conv` (objet conversation), `moi` (adhérent·e connecté·e), `onRetour`.
 Variables utiles dans `Conversation` : `idConv`, `moderateur`, `peutEcrire`, `messages`, `setErreurs`.
@@ -208,7 +223,7 @@ Styles : `src/messagerie/Messagerie.css` (version mobile ≤ 700 px). Les couleu
 
 Ce sont des **suggestions** pour se brancher sans casser la messagerie ; le choix final revient à la personne responsable des sondages.
 
-1. **Bouton « + » de la zone de saisie** (`messagerie/Messagerie.jsx`, classe `bouton-plus`) : il existe déjà mais ne fait rien. C'est l'emplacement prévu pour ouvrir un menu « Créer un sondage ».
+1. **Bouton « + » de la zone de saisie** (`messagerie/Conversation.jsx`, classe `bouton-plus`) : il existe déjà mais ne fait rien. C'est l'emplacement prévu pour ouvrir un menu « Créer un sondage ».
 2. **Droits** : réutiliser `DepotMessagerie::participation()` pour savoir si l'adhérent·e est membre (voter) et s'il / elle peut publier dans la conversation (créer : même règle que publier).
 3. **Base de données** : créer vos propres tables dans **une nouvelle migration** (ne pas modifier `CreerMessagerie`), reliées à `conversations.id` et `adherents.id`.
 4. **API** : ajouter vos routes dans le groupe `api` de `Routes.php`, avec un contrôleur et une façade à vous (ex. `GestionSondages`), en suivant les mêmes conventions (identifiants en paramètres, liste d'`Erreur` en retour, code 200 / 403).

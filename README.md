@@ -60,6 +60,7 @@ php spark migrate --all
 php spark db:seed DemoSocle        # personnes et groupes de démo communs
 php spark db:seed DemoMessagerie   # données de démo de la messagerie
 php spark db:seed DemoSondages     # sondages de la messagerie (après DemoMessagerie)
+php spark db:seed DemoVote         # données de démo des votes
 php spark serve
 
 # Terminal 2 : application sur http://localhost:5173
@@ -84,6 +85,7 @@ docker compose exec backend php spark migrate --all
 docker compose exec backend php spark db:seed DemoSocle
 docker compose exec backend php spark db:seed DemoMessagerie   # données de démo de la messagerie
 docker compose exec backend php spark db:seed DemoSondages     # sondages de la messagerie
+docker compose exec backend php spark db:seed DemoVote         # données de démo des votes
 ```
 
 Le premier lancement prend quelques minutes (téléchargement des images, `composer install`, `npm install`).
@@ -145,6 +147,7 @@ docs/
 |---|---|---|---|
 | Messagerie | Rayan LADRAIT | `feat/RL_Messagerie_0001` | [docs/INTERFACE-MESSAGERIE.md](docs/INTERFACE-MESSAGERIE.md) |
 | Sondages (dans la messagerie) | François SINER | `feat/FS_Sondages_0001` | [docs/INTERFACE-SONDAGES.md](docs/INTERFACE-SONDAGES.md) |
+| Vote | François SINER | `feat/FS_Vote_0001` | [docs/INTERFACE-VOTE.md](docs/INTERFACE-VOTE.md) |
 
 Pour contribuer ou intégrer une partie déjà commencée : [docs/CONTRIBUER.md](docs/CONTRIBUER.md).
 Librairies utilisées et justification : registre des librairies (Google Docs du groupe).
