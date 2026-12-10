@@ -1,9 +1,10 @@
 # Image du backend : PHP 8.2 + Apache + extensions nécessaires à CodeIgniter 4
+# (bcmath accélère le chiffrement des notifications push)
 FROM php:8.2-apache
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libicu-dev libzip-dev unzip git \
- && docker-php-ext-install intl mysqli zip opcache \
+ && docker-php-ext-install intl mysqli zip opcache bcmath \
  && a2enmod rewrite \
  && rm -rf /var/lib/apt/lists/*
 

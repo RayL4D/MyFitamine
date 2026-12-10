@@ -28,7 +28,7 @@ class NotificateurPush
                 'subject'    => (string) env('VAPID_SUBJECT', 'mailto:contact@myfitamine.fr'),
                 'publicKey'  => $clePublique,
                 'privateKey' => $clePrivee,
-            ]]);
+            ]], logger: service('logger')); // avertissements dans writable/logs, pas en page d'erreur
         }
     }
 
