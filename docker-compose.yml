@@ -60,7 +60,7 @@ services:
       - "5173:5173"
     volumes:
       - ./frontend:/app
-      - /app/node_modules # node_modules propre au conteneur (Linux), distinct de celui de Windows
+      - frontend-node-modules:/app/node_modules # node_modules propre au conteneur (Linux), conservé entre deux lancements
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
 
   phpmyadmin:
@@ -76,3 +76,4 @@ services:
 volumes:
   db-data:
   backend-vendor:
+  frontend-node-modules:
