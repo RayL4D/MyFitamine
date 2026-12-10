@@ -170,11 +170,12 @@ Chaque décision reprend ce que la majorité des parties avait déjà construit.
 - [ ] Nouvelle migration : clé étrangère `adherents.user_id` → `users.id` (`ON DELETE SET NULL`).
 - [ ] `invitation` reste liée à `users.id`.
 
-**Paiements & Agenda**
-- [ ] Ne plus créer `adherents` : `paiements.adherent_id` et `evenements.cree_par` pointent vers le socle.
-- [ ] Créer `cotisations` (`adherent_id` unique, `tarif_id`, `formule`) et adapter la vue `v_cotisations`.
-- [ ] Remplacer `groupes_travail` et `groupe_membres` par ceux du socle : `evenements.groupe_id` → `groupes.id`, responsable → `groupes.responsable_id`.
-- [ ] Les contraintes `CHECK` se posent avec `$this->db->query(...)` dans la migration (MySQL 8.0.16 et plus, MariaDB 10.2 et plus).
+**Paiements & Agenda** : fait dans la branche `feat/KS_PaiementsAgenda_0001` (migrations `CreerPaiements` et `CreerAgenda`, voir [INTERFACE-PAIEMENTS.md](INTERFACE-PAIEMENTS.md) et [INTERFACE-AGENDA.md](INTERFACE-AGENDA.md)).
+- [x] Ne plus créer `adherents` : `paiements.adherent_id` et `evenements.cree_par` pointent vers le socle.
+- [x] Créer `cotisations` (`adherent_id` unique, `tarif_id`, `formule`) et adapter la vue `v_cotisations` (adhérents actifs seulement).
+- [x] Remplacer `groupes_travail` et `groupe_membres` par ceux du socle : `evenements.groupe_id` → `groupes.id`. Un adhérent voit les événements des groupes dont il est membre (`groupe_membres`), le bureau les voit tous.
+- [x] `role = 'bureau'` → `adherents.est_bureau` ; `evenements.annule` → `est_annule` (convention des booléens).
+- [x] Contraintes `CHECK` posées avec `$this->db->query(...)` : `paiements.montant > 0`, `evenements.fin > debut`.
 
 **Documents**
 - [ ] Ne plus créer `demo_users`, `groupes` ni `membres`.
