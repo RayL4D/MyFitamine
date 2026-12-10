@@ -1,0 +1,6 @@
+# Fins de ligne homogènes entre Windows, macOS et Linux (Docker)
+* text=auto
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.svg text

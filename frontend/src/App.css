@@ -1,0 +1,30 @@
+/* Couleurs de la charte MyFitamine (utilisables par toutes les parties) */
+:root {
+  --surface: #FFFFFF; --surface-alt: #F4F7FB; --bleu-clair: #E8F1FA; --trait: #D5DCE5; --trait-fort: #7D8A9A;
+  --encre: #1E2329; --encre-douce: #5F6B78; --bleu: #3D85C6; --bleu-fort: #2C6CA8; --bleu-nuit: #1F4E79;
+  --rouge: #C62828; --rouge-clair: #FDECEC; --orange-logo: #FA6C08;
+}
+
+/* Coque commune : barre du haut + contenu de la partie choisie */
+.coque { height: 100%; display: flex; flex-direction: column; }
+
+.barre { flex: none; height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--bleu-nuit); color: #FFF; }
+.barre-logo { width: 36px; height: 36px; background: #FFF; border-radius: 9px; padding: 3px; }
+.marque { font-size: 20px; margin-right: 16px; }
+.marque span { color: var(--orange-logo); }
+
+.onglets { display: flex; gap: 4px; overflow-x: auto; }
+.onglets button { background: none; border: 0; border-radius: 8px; padding: 6px 12px; color: #FFF; cursor: pointer; white-space: nowrap; }
+.onglets button:hover { background: rgba(255, 255, 255, .12); }
+.onglets button.actif { background: #FFF; color: var(--bleu-nuit); font-weight: 700; }
+
+.contenu { flex: 1; min-height: 0; overflow: auto; }
+
+.accueil { max-width: 480px; margin: 0 auto; padding: 64px 16px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+.accueil img { width: 72px; height: 72px; margin: 0 auto; }
+.accueil h1 { color: var(--bleu-nuit); font-size: 32px; line-height: 40px; }
+.accueil p { color: var(--encre-douce); }
+
+@media (max-width: 700px) {
+  .marque { display: none; }
+}

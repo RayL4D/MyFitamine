@@ -1,0 +1,10 @@
+# Secrets (chaque membre a les siens, jamais sur GitHub)
+.env
+*.local
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

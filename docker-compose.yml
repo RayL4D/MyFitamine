@@ -1,0 +1,76 @@
+# MyFitamine : environnement de développement commun
+# Lancer :  docker compose up -d --build
+# Arrêter : docker compose down
+#
+#   Frontend React (PWA) ...... http://localhost:5173
+#   API CodeIgniter 4 ......... http://localhost:8080/api
+#   phpMyAdmin ................ http://localhost:8081  (utilisateur myfitamine / myfitamine)
+#
+# Mots de passe de développement uniquement : ne jamais réutiliser en production.
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: myfitamine
+      MYSQL_USER: myfitamine
+      MYSQL_PASSWORD: myfitamine
+    ports:
+      - "3307:3306" # 3307 pour ne pas gêner un MySQL local (WAMP, XAMPP…)
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # La configuration (base de données, Pusher) est lue dans backend/.env :
+    # avec Docker, hostname = db (voir backend/.env.example)
+    ports:
+      - "8080:80"
+    volumes:
+      - ./backend:/var/www/html
+    # Installe les dépendances PHP au premier lancement, puis démarre Apache
+    command: >
+      sh -c "[ -f vendor/autoload.php ] || composer install --no-interaction &&
+             mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar &&
+             chown -R www-data:www-data writable &&
+             apache2-foreground"
+
+  frontend:
+    image: node:lts-slim
+    restart: unless-stopped
+    depends_on:
+      - backend
+    working_dir: /app
+    environment:
+      API_URL: http://backend # le proxy Vite envoie /api vers le conteneur backend
+      VITE_POLLING: "true"    # détection des modifications de fichiers depuis Windows
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # node_modules propre au conteneur (Linux), distinct de celui de Windows
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+
+  phpmyadmin:
+    image: phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8081:80"
+
+volumes:
+  db-data:
