@@ -101,7 +101,8 @@ Sans Docker, mêmes commandes sans le préfixe `docker compose exec backend` / `
 
 
 ```bash
-docker compose up -d                 # démarrer
+docker compose up -d                 # démarrer (ajouter --build seulement si le Dockerfile a changé)
+docker compose stop                  # mettre en pause (redémarrage rapide avec docker compose start)
 docker compose down                  # arrêter (les données restent)
 docker compose down -v               # arrêter ET effacer la base
 docker compose logs -f backend       # voir les logs (backend, frontend, db)
