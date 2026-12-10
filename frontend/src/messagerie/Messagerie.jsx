@@ -2,11 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { getConversations, getMessages, publierMessage, supprimerMessage } from './api'
 import { pusher } from './pusher'
 import './Messagerie.css'
+// Sondages (partie de François SINER, voir docs/INTERFACE-SONDAGES.md)
+import CarteSondage from '../sondages/CarteSondage'
+import CreerSondage from '../sondages/CreerSondage'
+import { useSondages } from '../sondages/useSondages'
+import { melanger } from '../sondages/fil'
 
-// Comptes de démo (mêmes id que les seeders DemoSocle et DemoMessagerie)
+// Comptes de démo (mêmes id que les seeders DemoSocle, DemoMessagerie et DemoSondages)
 const ADHERENTS = [
   { id: 2, nom: 'Julie Lemoine', role: 'Modératrice du canal Équipe Seniors' },
   { id: 3, nom: 'Kevin Simon', role: 'Adhérent' },
+  // Ajoutés pour les sondages (canal Équipe U15 de DemoSondages)
+  { id: 1, nom: 'Marc Dupont', role: 'Modérateur du canal Équipe U15' },
+  { id: 7, nom: 'Léa Martin', role: 'Joueuse U15 (14 ans)' },
+  { id: 8, nom: 'Nathan Moreau', role: 'Joueur U15 (15 ans)' },
 ]
 
 const estModerateur = (conv) => Number(conv.est_moderateur) === 1
@@ -92,6 +101,9 @@ function Conversation({ conv, moi, onRetour }) {
   const [cite, setCite] = useState(null)
   const [erreurs, setErreurs] = useState([])
   const fin = useRef(null)
+  // Sondages : liste tenue à jour + fenêtre de création ouverte ou non
+  const { sondages, repondre, rafraichir } = useSondages(Number(conv.id), moi.id)
+  const [creationSondage, setCreationSondage] = useState(false)
 
   const idConv = Number(conv.id)
   const moderateur = conv.type === 'canal' && estModerateur(conv)
@@ -123,7 +135,7 @@ function Conversation({ conv, moi, onRetour }) {
 
   useEffect(() => {
     fin.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages.length])
+  }, [messages.length, sondages.length])
 
   async function envoyer(e) {
     e.preventDefault()
@@ -151,8 +163,15 @@ function Conversation({ conv, moi, onRetour }) {
       </header>
 
       <div className="messages">
-        {messages.length === 0 && <p className="vide">Aucun message pour l'instant.</p>}
-        {messages.map((m) => {
+        {messages.length === 0 && sondages.length === 0 && <p className="vide">Aucun message pour l'instant.</p>}
+        {melanger(messages, sondages).map((element) => {
+          if (element.sondage) {
+            return (
+              <CarteSondage key={element.cle} sondage={element.sondage} moi={moi} typeConversation={conv.type}
+                onRepondre={async (idSondage, idOption) => setErreurs(await repondre(idSondage, idOption))} />
+            )
+          }
+          const m = element.message
           const moiAuteur = Number(m.auteur_id) === moi.id
           const supprime = Number(m.supprime) === 1
           return (
@@ -192,13 +211,20 @@ function Conversation({ conv, moi, onRetour }) {
             </div>
           )}
           <div className="saisie-ligne">
-            <button type="button" className="bouton-plus" aria-label="Plus d'options (joindre, sondage…)">+</button>
+            <button type="button" className="sondage-bouton-creer" onClick={() => setCreationSondage(true)} aria-label="Créer un sondage">
+              <span className="sondage-texte-long">Créer un sondage</span><span className="sondage-texte-court">+ Sondage</span>
+            </button>
             <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder={conv.type === 'canal' ? 'Publier dans le canal' : 'Écrire un message'} />
             <button type="submit" className="bouton-envoyer">Envoyer</button>
           </div>
         </form>
       ) : (
         <p className="lecture-seule">Seul·es les modérateur·rices du canal peuvent publier.</p>
+      )}
+
+      {creationSondage && (
+        <CreerSondage conv={conv} moi={moi} onFermer={() => setCreationSondage(false)}
+          onPublie={() => { setCreationSondage(false); rafraichir() }} />
       )}
     </div>
   )

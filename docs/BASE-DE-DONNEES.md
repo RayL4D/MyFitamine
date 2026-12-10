@@ -97,6 +97,9 @@ erDiagram
     conversations ||--o{ participations : ""
     adherents ||--o{ participations : ""
     conversations ||--o{ messages : ""
+    conversations ||--o{ sondages : ""
+    sondages ||--|{ sondage_options : ""
+    sondages ||--o{ sondage_reponses : ""
 ```
 
 | Partie | Tables propres (dans sa migration) | Liens vers le socle |
@@ -108,6 +111,7 @@ erDiagram
 | **Votes** | `parametres_association`, `votes`, `votants_autorises`, `bulletins` | `cree_par`, `adherent_id`, `groupe_id`, `proposition_id` |
 | **Propositions** | `propositions` | `groupe_id`, `auteur_id`, `modifie_par` |
 | **Messagerie** | `conversations`, `participations`, `messages` | `adherent_id`, `auteur_id` |
+| **Sondages** (dans la messagerie) | `sondages`, `sondage_options`, `sondage_reponses` | `auteur_id`, `adherent_id`, `conversation_id` |
 
 ## 5. Données de démo communes (`DemoSocle`)
 
@@ -154,6 +158,7 @@ Chaque décision reprend ce que la majorité des parties avait déjà construit.
 | 8 | Âge et minorité | Calculés par la vue `vue_adherents` à partir de `date_naissance`, jamais stockés. | Un âge stocké devient faux chaque année ; les parties Votes et Documents en ont besoin. |
 | 9 | Départ d'un adhérent | On remplit `deleted_at` au lieu de supprimer la ligne. | L'historique des messages, paiements, documents et votes reste cohérent. |
 | 10 | Conversations de la messagerie | La messagerie garde ses propres participants (`participations`) et ses modérateurs, indépendamment des groupes du socle. | Un groupe de discussion (ex. covoiturage) ne correspond pas forcément à une équipe. |
+| 11 | Sondages | Les sondages ont leurs propres tables (`sondages`, `sondage_options`, `sondage_reponses`), reliées à `conversations` : la table `messages` n'est pas modifiée. Pas de condition d'âge pour répondre. | Un sondage est consultatif et ouvert aux moins de 16 ans ; la messagerie reste inchangée (voir [INTERFACE-SONDAGES.md](INTERFACE-SONDAGES.md)). |
 
 ## 7. Ce que chaque partie doit adapter
 
@@ -189,3 +194,7 @@ Chaque décision reprend ce que la majorité des parties avait déjà construit.
 **Messagerie** : fait dans la branche `feat/RL_Messagerie_0002`.
 - [x] Ne plus créer `adherents` dans `CreerMessagerie` ; clés étrangères vers le socle.
 - [x] `DemoMessagerie` : Julie = 2 (modératrice du canal Seniors), Kevin = 3.
+
+**Sondages** : fait dans la branche `feat/FS_Sondages_0001` (migration `CreerSondages`, voir [INTERFACE-SONDAGES.md](INTERFACE-SONDAGES.md)).
+- [x] Nouvelle migration, sans toucher à `CreerMessagerie` ; clés étrangères vers `conversations` et `adherents`.
+- [x] `DemoSondages` : ajoute le canal « Équipe U15 » (conversation 3 : Marc modérateur, Léa et Nathan) et 3 sondages.
