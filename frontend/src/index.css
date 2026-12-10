@@ -1,5 +1,6 @@
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
+#root { height: 100dvh; } /* hauteur réellement visible sur mobile (barre d'adresse comprise) */
 body {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
   font-size: 15px;
