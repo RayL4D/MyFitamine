@@ -6,5 +6,7 @@ namespace App\Libraries\Messagerie;
 enum ContexteErreur: string
 {
     case PUBLICATION = 'PUBLICATION';
-    case SUPPRESSION = 'SUPPRESSION';
+    case SUPPRESSION   = 'SUPPRESSION';
+    case ABONNEMENT    = 'ABONNEMENT';
+    case NOTIFICATIONS = 'NOTIFICATIONS';
 }

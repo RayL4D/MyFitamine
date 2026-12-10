@@ -48,6 +48,38 @@ class Messagerie extends BaseController
         return $this->repondre($erreurs);
     }
 
+    /** GET /api/push/cle-publique : clé VAPID pour s'abonner aux notifications ('' si non configurée) */
+    public function clePublique()
+    {
+        return $this->response->setJSON(['cle' => $this->messagerie->getClePubliquePush()]);
+    }
+
+    /** POST /api/adherents/{id}/abonnements-push  corps JSON : abonnement du navigateur ({ endpoint, keys: { p256dh, auth } }) */
+    public function abonner(int $idAdherent)
+    {
+        $corps   = $this->request->getJSON(true) ?? [];
+        $erreurs = $this->messagerie->abonnerAuxNotifications($idAdherent, [
+            'endpoint' => (string) ($corps['endpoint'] ?? ''),
+            'p256dh'   => (string) ($corps['keys']['p256dh'] ?? ''),
+            'auth'     => (string) ($corps['keys']['auth'] ?? ''),
+        ]);
+
+        return $this->repondre($erreurs);
+    }
+
+    /** POST /api/conversations/{id}/notifications  corps JSON : { "adherent_id": 3, "actives": false } */
+    public function notifications(int $idConversation)
+    {
+        $corps   = $this->request->getJSON(true) ?? [];
+        $erreurs = $this->messagerie->changerNotifications(
+            (int) ($corps['adherent_id'] ?? 0),
+            $idConversation,
+            (bool) ($corps['actives'] ?? true)
+        );
+
+        return $this->repondre($erreurs);
+    }
+
     /** 200 si tout va bien, 403 avec la liste des erreurs sinon */
     private function repondre(array $erreurs)
     {

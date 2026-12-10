@@ -11,7 +11,8 @@ class ServiceMessages
     public function __construct(
         private DepotMessagerie $depot,
         private VerificateurMessagerie $verificateur,
-        private DiffuseurPusher $diffuseur
+        private DiffuseurPusher $diffuseur,
+        private NotificateurPush $notificateur
     ) {
     }
 
@@ -23,8 +24,10 @@ class ServiceMessages
         $erreurs       = $this->verificateur->verifierPublication($participation, $texte, $idCite, $messageCite);
 
         if ($erreurs === []) {
-            $id = $this->depot->ajouterMessage($idConversation, $idAuteur, trim($texte), $idCite);
-            $this->diffuseur->messagePublie($idConversation, $this->depot->messageAffiche($id));
+            $id      = $this->depot->ajouterMessage($idConversation, $idAuteur, trim($texte), $idCite);
+            $message = $this->depot->messageAffiche($id);
+            $this->diffuseur->messagePublie($idConversation, $message);
+            $this->notificateur->nouveauMessage($this->depot->conversation($idConversation), $message);
         }
 
         return $erreurs;
@@ -40,6 +43,31 @@ class ServiceMessages
         if ($erreurs === []) {
             $this->depot->marquerSupprime($idMessage);
             $this->diffuseur->messageSupprime((int) $message['conversation_id'], $idMessage);
+            $this->notificateur->messageSupprime($this->depot->conversation((int) $message['conversation_id']), $message);
+        }
+
+        return $erreurs;
+    }
+
+    /** @return Erreur[] */
+    public function abonner(int $idAdherent, array $abonnement): array
+    {
+        $erreurs = $this->verificateur->verifierAbonnement($this->depot->adherent($idAdherent), $abonnement);
+
+        if ($erreurs === []) {
+            $this->depot->enregistrerAbonnement($idAdherent, $abonnement['endpoint'], $abonnement['p256dh'], $abonnement['auth']);
+        }
+
+        return $erreurs;
+    }
+
+    /** @return Erreur[] */
+    public function changerNotifications(int $idAdherent, int $idConversation, bool $actives): array
+    {
+        $erreurs = $this->verificateur->verifierNotifications($this->depot->participation($idConversation, $idAdherent));
+
+        if ($erreurs === []) {
+            $this->depot->changerNotifications($idConversation, $idAdherent, $actives);
         }
 
         return $erreurs;
