@@ -57,6 +57,7 @@ Lancement, dans deux terminaux :
 cd backend
 composer install
 php spark migrate --all
+php spark db:seed DemoSocle        # personnes et groupes de démo communs
 php spark db:seed DemoMessagerie   # données de démo de la messagerie
 php spark serve
 
@@ -79,6 +80,7 @@ Dans `backend/.env`, mettre : `hostname = db`, `username = myfitamine`, `passwor
 ```bash
 docker compose up -d --build
 docker compose exec backend php spark migrate --all
+docker compose exec backend php spark db:seed DemoSocle
 docker compose exec backend php spark db:seed DemoMessagerie   # données de démo de la messagerie
 ```
 
@@ -133,6 +135,7 @@ frontend/src/
   parties.js                     une ligne par partie intégrée
   <partie>/                      composants, styles et appels API de la partie
 docs/
+  BASE-DE-DONNEES.md             socle commun (adhérents, groupes), conventions, tables de chaque partie
   INTERFACE-<PARTIE>.md          ce que la partie expose aux autres
 ```
 

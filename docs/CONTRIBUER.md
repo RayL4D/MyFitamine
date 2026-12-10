@@ -64,9 +64,10 @@ Fichiers **partagés** : on les modifie en ajoutant, jamais en remplaçant.
 
 ### Étape 4 : tables partagées
 
-Avant de créer une table, vérifiez qu'une autre partie ne la crée pas déjà (`backend/app/Database/Migrations/`).
+Lisez d'abord [BASE-DE-DONNEES.md](BASE-DE-DONNEES.md) : conventions de nommage, socle commun et ce que votre partie doit adapter.
 
-- La table **`adherents`** appartient à la partie Adhérents : les autres parties s'y relient par une clé étrangère vers `adherents.id`, sans la recréer.
+- Les tables **`adherents`**, **`groupes`** et **`groupe_membres`** font partie du socle commun : les autres parties s'y relient par une clé étrangère (`adherents.id`, `groupes.id`), sans les recréer.
+- Vos données de démo réutilisent les personnes et groupes de `DemoSocle` (identifiants fixes).
 - Pour une table d'une autre partie, utilisez une clé étrangère vers son `id`, et ne modifiez pas sa migration.
 - Une modification de table existante = **une nouvelle migration**, jamais une migration déjà partagée qu'on réécrit.
 
