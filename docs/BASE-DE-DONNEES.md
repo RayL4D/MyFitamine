@@ -176,10 +176,10 @@ Chaque décision reprend ce que la majorité des parties avait déjà construit.
 - [ ] `auteur_id`, `user_id`, `traitee_par`, `image_verifiee_par` → `adherents.id` ; `groupe_id` → `groupes.id`.
 - [ ] Rôle `bureau` → `adherents.est_bureau` ; `responsable` → `groupes.responsable_id` ; `mineur` et `droit_image` → `vue_adherents`. La colonne `demo` devient inutile : c'est `DemoSocle` qui fournit les profils de démo.
 
-**Votes**
-- [ ] Ne plus créer `Adherent`, `Groupe` ni `Appartenance`. Supprimer la migration `AjouterBureauAdherent` (`est_bureau` est déjà dans le socle).
-- [ ] Âge du votant : `vue_adherents.age`.
-- [ ] `votes.proposition_id` → `propositions.id`, selon la décision 5.
+**Votes** : fait dans la branche `feat/FS_Vote_0001` (migration `CreerVote`, voir [INTERFACE-VOTE.md](INTERFACE-VOTE.md)).
+- [x] Ne plus créer `Adherent`, `Groupe` ni `Appartenance`. Supprimer la migration `AjouterBureauAdherent` (`est_bureau` est déjà dans le socle).
+- [x] Âge du votant : `vue_adherents` (âge calculé à la date de début du vote).
+- [ ] `votes.proposition_id` → `propositions.id`, selon la décision 5 : colonne prête, clé étrangère à ajouter par une nouvelle migration quand la partie Propositions sera fusionnée.
 
 **Propositions**
 - [ ] Ne plus créer `adherents`, `groupes` ni `groupe_membres`.

@@ -8,4 +8,8 @@
  *   import Messagerie from './messagerie/Messagerie.jsx'
  *   { id: 'messagerie', nom: 'Messagerie', composant: Messagerie },
  */
-export const PARTIES = []
+import Vote from './vote/Vote.jsx'
+
+export const PARTIES = [
+  { id: 'vote', nom: 'Votes', composant: Vote },
+]

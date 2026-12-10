@@ -7,4 +7,13 @@ $routes->get('/', 'Home::index');
 
 // API REST : chaque partie ajoute ses routes dans ce groupe, sous un commentaire « // <Partie> »
 $routes->group('api', static function ($routes) {
+    // Vote
+    $routes->get('votes', 'Api\Vote::index');
+    $routes->get('votes/parametres', 'Api\Vote::parametres');
+    $routes->put('votes/parametres', 'Api\Vote::modifierParametres');
+    $routes->get('votes/adherents-demo', 'Api\Vote::adherentsDemo');
+    $routes->get('votes/mes-groupes', 'Api\Vote::mesGroupes');
+    $routes->get('votes/apercu-votants', 'Api\Vote::apercuVotants');
+    $routes->post('votes', 'Api\Vote::creer');
+    $routes->post('votes/(:num)/bulletins', 'Api\Vote::voter/$1');
 });
