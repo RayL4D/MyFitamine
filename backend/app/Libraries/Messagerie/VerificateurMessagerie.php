@@ -84,4 +84,12 @@ class VerificateurMessagerie
             ? [new Erreur(TypeErreur::PAS_MEMBRE, ContexteErreur::NOTIFICATIONS, "Vous n'êtes pas membre de cette conversation.")]
             : [];
     }
+
+    /** Marquer une conversation comme lue : il faut en être membre */
+    public function verifierLecture(?array $participation): array
+    {
+        return $participation === null
+            ? [new Erreur(TypeErreur::PAS_MEMBRE, ContexteErreur::LECTURE, "Vous n'êtes pas membre de cette conversation.")]
+            : [];
+    }
 }

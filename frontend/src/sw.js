@@ -23,7 +23,7 @@ async function afficher(conversation, idConversation, messages, alerter) {
     renotify: alerter,
     silent: !alerter,
     icon: '/pwa-192.png',
-    badge: '/pwa-192.png',
+    badge: '/badge-notification.png', // petite icône blanche de la barre d'état (Android)
     data: { conversation, idConversation, messages },
   })
 }

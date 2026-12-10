@@ -72,4 +72,15 @@ class ServiceMessages
 
         return $erreurs;
     }
+
+    public function marquerLu(int $idAdherent, int $idConversation): array
+    {
+        $erreurs = $this->verificateur->verifierLecture($this->depot->participation($idConversation, $idAdherent));
+
+        if ($erreurs === []) {
+            $this->depot->marquerLu($idConversation, $idAdherent);
+        }
+
+        return $erreurs;
+    }
 }

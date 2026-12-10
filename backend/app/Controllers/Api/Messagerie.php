@@ -80,6 +80,14 @@ class Messagerie extends BaseController
         return $this->repondre($erreurs);
     }
 
+    /** POST /api/conversations/{id}/lu  { adherent_id } */
+    public function lu(int $idConversation)
+    {
+        $corps = $this->request->getJSON(true) ?? [];
+
+        return $this->repondre($this->messagerie->marquerLu((int) ($corps['adherent_id'] ?? 0), $idConversation));
+    }
+
     /** 200 si tout va bien, 403 avec la liste des erreurs sinon */
     private function repondre(array $erreurs)
     {

@@ -66,4 +66,10 @@ class GestionMessagerie
     {
         return $this->service->changerNotifications($idAdherent, $idConversation, $actives);
     }
+
+    /** L'adhérent·e a lu la conversation jusqu'au dernier message : son compteur de non-lus revient à 0 */
+    public function marquerLu(int $idAdherent, int $idConversation): array
+    {
+        return $this->service->marquerLu($idAdherent, $idConversation);
+    }
 }

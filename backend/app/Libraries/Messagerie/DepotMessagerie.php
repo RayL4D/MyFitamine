@@ -29,7 +29,9 @@ class DepotMessagerie
                       (SELECT COUNT(*) FROM participations x WHERE x.conversation_id = c.id AND x.est_moderateur) AS nb_moderateurs,
                       d.id AS dernier_id, d.auteur_id AS dernier_auteur_id, d.date_envoi AS dernier_date,
                       IF(d.supprime, 'Message supprimé', d.texte) AS dernier_texte,
-                      CONCAT(da.prenom, ' ', da.nom) AS dernier_auteur", false)
+                      CONCAT(da.prenom, ' ', da.nom) AS dernier_auteur,
+                      (SELECT COUNT(*) FROM messages n WHERE n.conversation_id = c.id AND n.id > COALESCE(p.dernier_lu_id, 0)
+                         AND n.auteur_id <> p.adherent_id AND NOT n.supprime) AS non_lus", false)
             ->join('conversations c', 'c.id = p.conversation_id')
             ->join('messages d', 'd.id = (SELECT MAX(m2.id) FROM messages m2 WHERE m2.conversation_id = c.id)', 'left', false)
             ->join('adherents da', 'da.id = d.auteur_id', 'left')
@@ -122,6 +124,15 @@ class DepotMessagerie
         $this->db->table('participations')
             ->where(['conversation_id' => $idConversation, 'adherent_id' => $idAdherent])
             ->update(['notifications_actives' => $actives]);
+    }
+
+    /** Tous les messages actuels de la conversation deviennent lus pour cet·te adhérent·e */
+    public function marquerLu(int $idConversation, int $idAdherent): void
+    {
+        $dernier = $this->db->table('messages')->selectMax('id')->where('conversation_id', $idConversation)->get()->getRow('id');
+        $this->db->table('participations')
+            ->where(['conversation_id' => $idConversation, 'adherent_id' => $idAdherent])
+            ->update(['dernier_lu_id' => $dernier]);
     }
 
     /** Enregistre l'abonnement d'un appareil ; un appareil déjà connu passe à l'adhérent·e connecté·e */
