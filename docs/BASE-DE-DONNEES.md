@@ -1,0 +1,183 @@
+# Base de données MyFitamine
+
+> Version 0.1 · 10/12/2026 · **Proposition à valider par le groupe** (voir la section 6).
+> Construite à partir des bases de démo des 6 parties : Adhésions, Paiements & Agenda, Documents, Votes, Propositions, Messagerie.
+
+## 1. Principe
+
+Toutes les parties avaient recréé leur propre table d'adhérents (`adherents`, `profil`, `demo_users`, `Adherent`…) et, pour 4 d'entre elles, leur propre table de groupes. Dans l'application commune, ces données n'existent **qu'une fois** :
+
+- le **socle** (`adherents`, `groupes`, `groupe_membres`) est créé par une seule migration commune, `CreerSocle` ;
+- chaque partie ne crée que **ses propres tables**, reliées au socle par des clés étrangères vers `adherents.id` et `groupes.id` ;
+- les comptes de connexion (identifiant, mot de passe) sont gérés par la partie **Adhésions** avec la librairie CodeIgniter Shield. Aucune autre partie ne stocke de mot de passe.
+
+## 2. Conventions
+
+| Sujet | Règle | Exemple |
+|---|---|---|
+| Tables | Français, minuscules, `snake_case`, au pluriel | `adherents`, `document_versions` |
+| Clé primaire | `id`, `INT UNSIGNED AUTO_INCREMENT` | |
+| Clé étrangère | `<table au singulier>_id`, même type que la clé visée | `adherent_id`, `groupe_id` |
+| Lien vers une personne | Toujours `adherents.id`. Un nom de rôle est possible s'il précise le sens | `auteur_id`, `cree_par`, `traitee_par` → `adherents.id` |
+| `user_id` | Réservé au compte Shield (`users.id`), utilisé seulement par la partie Adhésions | |
+| Dates de suivi | `created_at`, `updated_at`, `deleted_at` (gérées par les modèles CodeIgniter) | à la place de `cree_le`, `modifie_le` |
+| Booléens | Préfixe `est_` ou `a_` | `est_bureau`, `a_vote` |
+| Valeurs d'`ENUM` | Minuscules, sans accents | `en_edition`, `presentiel` |
+| Migrations | Une par sujet, nom préfixé par la date. On ne modifie **jamais** une migration déjà partagée : on en ajoute une nouvelle | `2026-12-10-084803_CreerMessagerie.php` |
+| Données de démo | Un seeder `Demo<Partie>` qui réutilise les personnes et groupes de `DemoSocle` | `DemoMessagerie` |
+| Compatibilité | MySQL 8 (Docker) **et** MariaDB (WAMP, XAMPP). Pas de colonne calculée sur une colonne de clé étrangère en `CASCADE` : MySQL 8 la refuse | |
+
+## 3. Le socle commun
+
+Migration : `backend/app/Database/Migrations/2026-12-01-000001_CreerSocle.php` (datée du 1er décembre pour passer avant celles des parties).
+
+```mermaid
+erDiagram
+    adherents {
+        int id PK
+        int user_id UK "compte Shield (partie Adhésions), NULL possible"
+        varchar nom
+        varchar prenom
+        varchar email UK
+        varchar telephone "NULL possible"
+        date date_naissance
+        bool droit_image
+        bool est_bureau
+        date date_inscription
+        datetime deleted_at "rempli = a quitté l'association"
+    }
+    groupes {
+        int id PK
+        varchar nom UK
+        enum type "equipe | travail"
+        int responsable_id FK "un seul responsable par groupe"
+    }
+    groupe_membres {
+        int groupe_id PK, FK
+        int adherent_id PK, FK
+        datetime date_entree
+    }
+    adherents ||--o{ groupe_membres : "appartient à"
+    groupes ||--o{ groupe_membres : "contient"
+    adherents |o--o{ groupes : "est responsable de"
+```
+
+| Table | Rôle | Remplace |
+|---|---|---|
+| `adherents` | Profil de chaque adhérent·e | `profil` (Adhésions), `adherents` (Paiements, Propositions, Messagerie), `demo_users` (Documents), `Adherent` (Votes) |
+| `groupes` | Équipes sportives et groupes de travail | `groupes_travail` (Paiements), `groupes` (Documents, Propositions), `Groupe` (Votes) |
+| `groupe_membres` | Qui fait partie de quel groupe | `groupe_membres` (Paiements, Propositions), `membres` (Documents), `Appartenance` (Votes) |
+| `vue_adherents` (vue) | Adhérent·es actif·ves avec `age` et `est_mineur` calculés | Les calculs d'âge des parties Votes et Documents |
+
+- Un adhérent qui quitte l'association n'est **pas supprimé** : on remplit `deleted_at`. Ses messages, paiements et documents restent dans l'historique.
+- `est_bureau` remplace `role = 'bureau'` (Paiements, Documents) et `estBureau` (Votes).
+- « Responsable » se lit dans `groupes.responsable_id`. Le ou la responsable figure aussi dans `groupe_membres`.
+- Pour lire l'âge ou savoir si quelqu'un est mineur, utiliser la vue : `SELECT * FROM vue_adherents WHERE est_mineur = 1`.
+
+## 4. Vue d'ensemble : qui possède quelle table
+
+```mermaid
+erDiagram
+    adherents ||--o{ groupe_membres : ""
+    groupes ||--o{ groupe_membres : ""
+    users |o--o| adherents : "user_id"
+    users ||--o{ invitation : ""
+    tarifs ||--o{ cotisations : ""
+    adherents ||--o| cotisations : ""
+    adherents ||--o{ paiements : ""
+    groupes |o--o{ evenements : ""
+    adherents ||--o{ evenements : "cree_par"
+    groupes |o--o{ documents : ""
+    documents ||--|{ document_versions : ""
+    documents ||--o{ demandes_suppression : ""
+    groupes ||--o{ propositions : ""
+    propositions |o--o{ votes : ""
+    votes ||--|{ votants_autorises : ""
+    votes ||--o{ bulletins : ""
+    conversations ||--o{ participations : ""
+    adherents ||--o{ participations : ""
+    conversations ||--o{ messages : ""
+```
+
+| Partie | Tables propres (dans sa migration) | Liens vers le socle |
+|---|---|---|
+| **Socle** | `adherents`, `groupes`, `groupe_membres`, vue `vue_adherents` | |
+| **Adhésions** | Tables de Shield (`users`, `auth_*`, `settings`), `invitation` | `adherents.user_id` → `users.id` |
+| **Paiements & Agenda** | `tarifs`, `cotisations`, `paiements`, `evenements`, vue `v_cotisations` | `adherent_id`, `cree_par`, `groupe_id` |
+| **Documents** | `documents`, `document_versions`, `demandes_suppression`, `journal_documents` | `auteur_id`, `image_verifiee_par`, `traitee_par`, `groupe_id` |
+| **Votes** | `parametres_association`, `votes`, `votants_autorises`, `bulletins` | `cree_par`, `adherent_id`, `groupe_id`, `proposition_id` |
+| **Propositions** | `propositions` | `groupe_id`, `auteur_id`, `modifie_par` |
+| **Messagerie** | `conversations`, `participations`, `messages` | `adherent_id`, `auteur_id` |
+
+## 5. Données de démo communes (`DemoSocle`)
+
+```bash
+php spark migrate --all
+php spark db:seed DemoSocle        # toujours en premier
+php spark db:seed Demo<Partie>     # puis les seeders des parties
+```
+
+| id | Adhérent·e | Né·e le | Particularité |
+|---|---|---|---|
+| 1 | Marc Dupont | 12/04/1978 | Bureau, responsable U15 |
+| 2 | Julie Lemoine | 03/06/1990 | Bureau, responsable Seniors, membre Événementiel |
+| 3 | Kevin Simon | 17/02/1998 | Seniors |
+| 4 | Camille Martin | 21/10/1985 | Responsable Événementiel |
+| 5 | Karim Durand | 09/01/1993 | Événementiel, **pas de droit à l'image** |
+| 6 | Hugo Dubois | 30/03/2004 | Seniors |
+| 7 | Léa Martin | 14/05/2012 | **Mineure**, U15, **pas de droit à l'image** |
+| 8 | Nathan Moreau | 02/09/2011 | **Mineur**, U15 |
+| 9 | Sophie Bernard | 01/12/1988 | **Aucun groupe** |
+| 10 | Mamadou Diallo | 20/06/2001 | Seniors |
+
+| id | Groupe | Type | Responsable | Membres |
+|---|---|---|---|---|
+| 1 | Seniors | équipe | Julie (2) | 2, 3, 6, 10 |
+| 2 | U15 | équipe | Marc (1) | 1, 7, 8 |
+| 3 | Événementiel | travail | Camille (4) | 4, 5, 2 |
+
+Adresses e-mail : `prenom.nom@example.com` (sans accents).
+
+## 6. Décisions à valider en groupe
+
+1. **Comptes de connexion** : la partie Adhésions garde Shield. Les autres parties retirent `pseudo` et `mot_de_passe` de leurs tables. La connexion se fait par e-mail et mot de passe, dans Shield.
+2. **E-mail** : `adherents.email` est l'adresse de contact. Elle doit être la même que l'identifiant de connexion de Shield ; la partie Adhésions renseigne les deux à la création du compte.
+3. **Un seul responsable par groupe** (`groupes.responsable_id`), comme le prévoyaient les parties Paiements et Propositions. Si un groupe doit avoir plusieurs responsables, on passera à une colonne `est_responsable` dans `groupe_membres`.
+4. **Propositions** : les parties Votes et Propositions ont chacune une table `propositions`. Proposition : **une seule table**, créée par la partie Propositions, avec `etat` parmi `en_edition | bloquee | validee | rejetee`. La partie Votes s'y relie par `votes.proposition_id`.
+5. **Cotisation** : le tarif et la formule (annuelle ou mensuelle) d'un adhérent sortent de `adherents` et vont dans une table `cotisations`, créée par la partie Paiements.
+6. **Paramètres de l'association** (quorum, majorité, âge minimum pour voter) : restent dans la partie Votes (`parametres_association`) tant qu'aucune autre partie n'en a besoin.
+
+## 7. Ce que chaque partie doit adapter
+
+À faire **après la fusion du socle dans `alpha`**, sur sa branche `feat/...`, dans une nouvelle migration.
+
+**Adhésions**
+- [ ] Ajouter Shield au projet commun : `composer require codeigniter4/shield`, puis `php spark shield:setup`.
+- [ ] Remplacer `profil` par `adherents` (mêmes colonnes : `nom`, `prenom`, `date_naissance`, `droit_image`, plus `user_id`).
+- [ ] Nouvelle migration : clé étrangère `adherents.user_id` → `users.id` (`ON DELETE SET NULL`).
+- [ ] `invitation` reste liée à `users.id`.
+
+**Paiements & Agenda**
+- [ ] Ne plus créer `adherents` : `paiements.adherent_id` et `evenements.cree_par` pointent vers le socle.
+- [ ] Créer `cotisations` (`adherent_id` unique, `tarif_id`, `formule`) et adapter la vue `v_cotisations`.
+- [ ] Remplacer `groupes_travail` et `groupe_membres` par ceux du socle : `evenements.groupe_id` → `groupes.id`, responsable → `groupes.responsable_id`.
+- [ ] Les contraintes `CHECK` se posent avec `$this->db->query(...)` dans la migration (MySQL 8.0.16 et plus, MariaDB 10.2 et plus).
+
+**Documents**
+- [ ] Ne plus créer `demo_users`, `groupes` ni `membres`.
+- [ ] `auteur_id`, `user_id`, `traitee_par`, `image_verifiee_par` → `adherents.id` ; `groupe_id` → `groupes.id`.
+- [ ] Rôle `bureau` → `adherents.est_bureau` ; `responsable` → `groupes.responsable_id` ; `mineur` et `droit_image` → `vue_adherents`. La colonne `demo` devient inutile : c'est `DemoSocle` qui fournit les profils de démo.
+
+**Votes**
+- [ ] Ne plus créer `Adherent`, `Groupe` ni `Appartenance`. Supprimer la migration `AjouterBureauAdherent` (`est_bureau` est déjà dans le socle).
+- [ ] Âge du votant : `vue_adherents.age`.
+- [ ] `votes.proposition_id` → `propositions.id`, selon la décision 4.
+
+**Propositions**
+- [ ] Ne plus créer `adherents`, `groupes` ni `groupe_membres`.
+- [ ] Rôle `responsable` → `groupes.responsable_id` (la colonne calculée `groupe_resp` n'est plus nécessaire).
+- [ ] `cree_le`, `modifie_le` → `created_at`, `updated_at` ; compléter `etat` selon la décision 4.
+
+**Messagerie**
+- [ ] Ne plus créer `adherents` dans `CreerMessagerie` ; clés étrangères vers le socle.
+- [ ] `DemoMessagerie` : Julie = 2 (modératrice du canal Seniors), Kevin = 3.
