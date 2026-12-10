@@ -6,8 +6,12 @@
  */
 import Messagerie from './messagerie/Messagerie.jsx'
 import Vote from './vote/Vote.jsx'
+import Agenda from './paiements-agenda/Agenda.jsx'
+import Paiements from './paiements-agenda/Paiements.jsx'
 
 export const PARTIES = [
   { id: 'messagerie', nom: 'Messagerie', composant: Messagerie },
   { id: 'vote', nom: 'Votes', composant: Vote },
+  { id: 'agenda', nom: 'Agenda', composant: Agenda },
+  { id: 'paiements', nom: 'Paiements', composant: Paiements },
 ]

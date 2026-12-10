@@ -1,0 +1,130 @@
+/*
+ * Styles des parties Agenda et Paiements (charte graphique MYF-CG-01).
+ * Toutes les classes commencent par « pa- » et les règles générales sont limitées à .pa-page :
+ * rien ici ne change l'apparence des autres parties. Couleurs : variables de src/App.css.
+ */
+.pa-page {
+  /* Couleurs propres à ces parties (absentes de la charte commune) */
+  --pa-encre-forte: #434343; --pa-vert: #2e7d32; --pa-vert-clair: #e6f4e7; --pa-orange: #9a5b00; --pa-orange-clair: #fff3dc;
+  color: var(--encre); background: var(--surface);
+}
+:where(.pa-page), :where(.pa-page) * { box-sizing: border-box; }
+:where(.pa-page) :where(h1, h2, h3, h4, p, table) { margin: 0; }
+:where(.pa-page) button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; text-align: left; }
+:where(.pa-page) h1 { color: var(--bleu); font-size: 24px; line-height: 32px; margin-bottom: 12px; }
+:where(.pa-page) h2 { color: var(--bleu); font-size: 19px; line-height: 26px; }
+:where(.pa-page) h3 { font-size: 16px; margin: 6px 0 12px; }
+:where(.pa-page) h4 { font-size: 12px; text-transform: uppercase; color: var(--pa-encre-forte); margin: 18px 0 6px; }
+:where(.pa-page) small, .pa-muet { color: var(--encre-douce); font-size: 13px; display: block; }
+
+/* Mise en page en 3 colonnes */
+.pa-page { display: flex; min-height: 100%; }
+.pa-gauche { width: 300px; padding: 20px 16px; border-right: 1px solid var(--trait); }
+.pa-centre { flex: 1; background: var(--surface-alt); min-width: 0; }
+.pa-droite { width: 280px; padding: 20px; border-left: 1px solid var(--trait); }
+.pa-droite p { margin-bottom: 10px; font-size: 14px; }
+.pa-entete { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--trait); }
+.pa-entete h2::first-letter { text-transform: uppercase; }
+.pa-contenu { padding: 20px; }
+.pa-vide { padding: 40px; text-align: center; }
+
+/* Listes, avatars, badges, alertes */
+.pa-ligne { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-bottom: 1px solid var(--trait); cursor: pointer; }
+.pa-ligne.pa-sel { background: var(--bleu-clair); border-radius: 8px; }
+.pa-ligne > div:not(.pa-droite-txt) { flex: 1; min-width: 0; }
+.pa-droite-txt { text-align: right; } .pa-droite-txt b { display: block; }
+.pa-entete > .pa-badge { margin-left: auto; }
+.pa-avatar { width: 32px; height: 32px; border-radius: 999px; background: var(--bleu-clair); color: var(--bleu-nuit); font: bold 12px Arial; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.pa-avatar.pa-grand { width: 44px; height: 44px; }
+.pa-badge { display: inline-block; font: bold 12px/18px Arial; padding: 1px 7px; border-radius: 4px; white-space: nowrap; }
+.pa-succes { color: var(--pa-vert); background: var(--pa-vert-clair); } .pa-attente { color: var(--pa-orange); background: var(--pa-orange-clair); }
+.pa-danger { color: var(--rouge); background: var(--rouge-clair); } .pa-info { color: var(--bleu-nuit); background: var(--bleu-clair); }
+.pa-neutre { color: var(--pa-encre-forte); background: #eef1f5; }
+.pa-txt-succes { color: var(--pa-vert); } .pa-txt-attente { color: var(--pa-orange); }
+.pa-alerte { padding: 10px 12px; border-radius: 8px; margin: 10px 0; font-size: 13px; line-height: 19px; color: var(--encre); }
+.pa-alerte b, .pa-alerte span { display: block; }
+.pa-alerte.pa-succes b { color: var(--pa-vert); } .pa-alerte.pa-danger b { color: var(--rouge); }
+.pa-barre { text-decoration: line-through; color: var(--encre-douce); }
+
+/* Boutons et champs */
+.pa-bouton { display: block; text-align: center; padding: 10px; border-radius: 8px; font-weight: bold; margin-bottom: 8px; cursor: pointer; background: var(--bleu-fort); color: #fff; text-decoration: none; }
+.pa-bouton.pa-secondaire { background: #fff; color: var(--bleu-fort); border: 1px solid var(--trait-fort); }
+.pa-recherche { width: 100%; height: 44px; border: 1px solid var(--trait-fort); border-radius: 8px; padding: 0 12px; font: inherit; }
+.pa-check { display: flex; gap: 8px; font-size: 14px; margin-bottom: 4px; cursor: pointer; }
+.pa-fleche { font-size: 26px; padding: 0 6px; color: var(--encre-douce); }
+.pa-bascule { margin-left: auto; display: flex; border: 1px solid var(--trait-fort); border-radius: 8px; overflow: hidden; }
+.pa-bascule button { padding: 6px 14px; color: var(--bleu-fort); font-weight: bold; }
+.pa-bascule .pa-on { background: var(--bleu-fort); color: #fff; }
+
+/* Agenda : couleurs des types d'événements */
+.pa-ev-tr { --c: #2c6ca8; --s: #e8f1fa; } .pa-ev-ma { --c: #a34a08; --s: #fdeedf; }
+.pa-ev-me { --c: #6a4c9c; --s: #f1ecf8; } .pa-ev-so { --c: #2e7d32; --s: #e6f4e7; }
+.pa-badge[class*='pa-ev-'], .pa-date { color: var(--c); background: var(--s); }
+.pa-pastille { width: 12px; height: 12px; border-radius: 3px; background: var(--c); display: inline-block; margin-right: 8px; }
+.pa-legende { font-size: 14px; }
+.pa-date { width: 40px; height: 42px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; flex: none; }
+.pa-date b { font-size: 17px; line-height: 18px; }
+.pa-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 16px; background: var(--surface); border: 1px solid var(--trait); border-radius: 8px; overflow: hidden; }
+.pa-jsem { font: bold 12px Arial; color: var(--encre-douce); padding: 8px; border-bottom: 1px solid var(--trait); }
+.pa-case { min-height: 104px; padding: 6px; border-right: 1px solid var(--trait); border-bottom: 1px solid var(--trait); }
+.pa-semaine .pa-case { min-height: 420px; }
+.pa-case.pa-hors { background: var(--surface-alt); color: #9aa5b1; }
+.pa-case.pa-sel { box-shadow: inset 0 0 0 2px var(--bleu-fort); }
+.pa-nbj { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; font-size: 13px; }
+.pa-nbj.pa-auj { background: var(--bleu-fort); color: #fff; border-radius: 999px; font-weight: bold; }
+.pa-ev { display: block; width: 100%; overflow-wrap: anywhere; margin-top: 4px; padding: 4px 6px; border-radius: 4px; background: var(--s); font-size: 12px; line-height: 15px; }
+.pa-ev b { display: block; color: var(--c); }
+.pa-ev.pa-annule b, .pa-ev.pa-annule span { text-decoration: line-through; opacity: .75; }
+
+/* Paiements */
+.pa-stats { display: flex; gap: 12px; margin-bottom: 20px; }
+.pa-carte { flex: 1; background: #fff; border: 1px solid var(--trait); border-radius: 8px; padding: 12px 16px; box-shadow: 0 1px 3px rgba(30, 35, 41, .1); }
+.pa-carte b { font-size: 24px; line-height: 34px; }
+:where(.pa-page) table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; font-size: 13px; }
+:where(.pa-page) th { background: var(--bleu-fort); color: #fff; text-align: left; padding: 8px 12px; }
+:where(.pa-page) td { padding: 8px 12px; border-bottom: 1px solid var(--trait); }
+:where(.pa-page) tr:nth-child(even) td { background: var(--surface-alt); }
+.pa-num { text-align: right; }
+.pa-total { display: flex; justify-content: space-between; }
+
+/* Mobile : une seule colonne */
+@media (max-width: 768px) {
+  .pa-page { flex-direction: column; } .pa-entete { flex-wrap: wrap; } .pa-grille { margin: 8px; } .pa-gauche, .pa-droite { width: auto; border: 0; }
+  .pa-case { min-height: 56px; font-size: 11px; } .pa-ev { height: 6px; padding: 0; background: var(--c); } .pa-ev b, .pa-ev span { display: none; }
+  .pa-entete > div:not(.pa-bascule) { flex: 1; min-width: 60%; } .pa-stats { flex-direction: column; }
+}
+
+/* Formulaires, fenêtres et actions (création / modification) */
+.pa-titre-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pa-titre-ligne h1, .pa-titre-ligne h3 { margin-bottom: 12px; }
+.pa-bouton.pa-petit { display: inline-block; padding: 6px 10px; font-size: 13px; white-space: nowrap; margin: 0 0 12px; }
+.pa-bouton.pa-danger { background: var(--rouge); color: #fff; }
+.pa-bouton.pa-discret { background: none; color: var(--bleu-fort); }
+.pa-lien { color: var(--bleu-fort); font-weight: bold; font-size: 13px; padding: 0 6px; text-decoration: none; }
+.pa-lien.pa-rouge { color: var(--rouge); }
+.pa-lien.pa-bloc { display: block; text-align: center; margin-bottom: 8px; }
+.pa-voile { position: fixed; inset: 0; background: rgba(30, 35, 41, .45); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.pa-modale { background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(30, 35, 41, .18); padding: 20px 24px; width: min(480px, calc(100vw - 32px)); max-height: 90vh; overflow: auto; }
+.pa-modale h3 { font-size: 19px; color: var(--bleu); margin-bottom: 14px; }
+.pa-modale p { margin-bottom: 16px; }
+.pa-champ { display: block; margin-bottom: 12px; flex: 1; }
+.pa-champ span { display: block; font: bold 13px/18px Arial; margin-bottom: 4px; }
+.pa-champ input, .pa-champ select { width: 100%; height: 44px; border: 1px solid var(--trait-fort); border-radius: 8px; padding: 0 10px; font: inherit; background: #fff; }
+.pa-champ input:focus, .pa-champ select:focus { outline: 2px solid var(--bleu-fort); outline-offset: 1px; }
+.pa-champ.pa-en-erreur input, .pa-champ.pa-en-erreur select { border-color: var(--rouge); }
+.pa-champ.pa-en-erreur small { color: var(--rouge); }
+.pa-deux { display: flex; gap: 12px; } .pa-deux > .pa-champ { min-width: 0; }
+.pa-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.pa-actions .pa-bouton { margin: 0; padding: 10px 16px; }
+
+/* Choix de la couleur d'un événement */
+.pa-couleurs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pa-couleurs small { flex-basis: 100%; }
+.pa-choix-couleur { width: 30px; height: 30px; border-radius: 999px; background: var(--c); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--trait-fort); }
+.pa-choix-couleur.pa-auto { background: linear-gradient(135deg, var(--c) 50%, #fff 50%); }
+.pa-choix-couleur.pa-on { box-shadow: 0 0 0 2px var(--encre); }
+.pa-choix-couleur:focus-visible { outline: 2px solid var(--bleu-fort); outline-offset: 2px; }
+.pa-bouton:disabled { background: #eef1f5; color: #9aa5b1; border-color: #d5dce5; cursor: not-allowed; }
+
+/* Message d'erreur au-dessus de la fiche (suppression refusée…) */
+.pa-message { margin: 12px 20px 0; }

@@ -27,4 +27,20 @@ $routes->group('api', static function ($routes) {
     $routes->get('conversations/(:num)/sondages', 'Api\Sondages::liste/$1');
     $routes->post('conversations/(:num)/sondages', 'Api\Sondages::creer/$1');
     $routes->post('sondages/(:num)/reponses', 'Api\Sondages::repondre/$1');
+
+    // Paiements
+    $routes->get('cotisations', 'Api\Paiements::cotisations');
+    $routes->get('adherents/(:num)/paiements', 'Api\Paiements::historique/$1');
+    $routes->get('paiements/export', 'Api\Paiements::exporter');
+    $routes->post('paiements/import', 'Api\Paiements::importer');
+    $routes->post('paiements', 'Api\Paiements::creer');
+    $routes->put('paiements/(:num)', 'Api\Paiements::modifier/$1');
+    $routes->delete('paiements/(:num)', 'Api\Paiements::supprimer/$1');
+
+    // Agenda
+    $routes->get('evenements', 'Api\Agenda::index');
+    $routes->get('agenda/groupes', 'Api\Agenda::groupes');
+    $routes->post('evenements', 'Api\Agenda::creer');
+    $routes->put('evenements/(:num)', 'Api\Agenda::modifier/$1');
+    $routes->patch('evenements/(:num)/annuler', 'Api\Agenda::annuler/$1');
 });
