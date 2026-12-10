@@ -3,9 +3,21 @@ FROM php:8.2-apache
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libicu-dev libzip-dev unzip git \
- && docker-php-ext-install intl mysqli zip \
+ && docker-php-ext-install intl mysqli zip opcache \
  && a2enmod rewrite \
  && rm -rf /var/lib/apt/lists/*
+
+# OPcache : garde le PHP compilé en mémoire. En développement, il revérifie
+# les fichiers à chaque requête, donc les modifications sont prises en compte tout de suite.
+RUN printf '%s\n' \
+    'opcache.enable=1' \
+    'opcache.validate_timestamps=1' \
+    'opcache.revalidate_freq=0' \
+    'opcache.memory_consumption=128' \
+    'opcache.max_accelerated_files=20000' \
+    'realpath_cache_size=4096K' \
+    'realpath_cache_ttl=600' \
+    > /usr/local/etc/php/conf.d/dev-performance.ini
 
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

@@ -112,6 +112,8 @@ docker compose exec frontend npm install <paquet>            # ajouter une libra
 
 Après un `git pull` qui ajoute des librairies : `docker compose exec backend composer install` et `docker compose restart frontend`.
 
+Avec Docker, les librairies PHP (`vendor/`) sont dans un volume Docker pour aller plus vite : le dossier `backend/vendor` de votre disque n'est pas utilisé par l'application.
+
 ## Organisation du code
 
 Chaque partie du projet a ses propres dossiers, pour limiter les conflits :
