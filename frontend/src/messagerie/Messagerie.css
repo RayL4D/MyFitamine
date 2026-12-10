@@ -37,6 +37,9 @@
 .ligne-date { flex: none; font-size: 12px; color: var(--encre-douce); }
 .apercu { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--encre-douce); font-size: 13px; }
 .cloche { flex: none; color: var(--encre-douce); }
+.bouton-cloche { margin-left: auto; flex: none; color: var(--bleu-nuit); }
+.bandeau-notifs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--trait); border-radius: 12px; background: var(--surface); font-size: 12px; line-height: 16px; color: var(--encre-douce); }
+.erreur-notifs { flex-basis: 100%; color: #B42318; }
 
 /* Conversation */
 .zone { display: flex; min-height: 0; min-width: 0; }

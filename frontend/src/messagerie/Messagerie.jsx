@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { BellOff, RefreshCw } from 'lucide-react'
+import { Bell, BellOff, RefreshCw } from 'lucide-react'
 import { getConversations } from './api'
 import { pusher } from './pusher'
 import Conversation from './Conversation'
 import { dateCourte, initiales, nomCourt } from './outils'
+import { activerPush, permissionPush, raisonIndisponible } from './notifications'
 import './Messagerie.css'
 
 // Comptes de démo (mêmes id que les seeders DemoSocle, DemoMessagerie et DemoSondages)
@@ -43,10 +44,28 @@ function ChoixAdherent({ onChoisir }) {
 function Messagerie({ moi, onChanger }) {
   const [conversations, setConversations] = useState([])
   const [idActive, setIdActive] = useState(null)
+  const [permission, setPermission] = useState(permissionPush)
+  const [erreurPush, setErreurPush] = useState('')
 
   useEffect(() => {
     getConversations(moi.id).then(setConversations)
   }, [moi.id])
+
+  // Notifications déjà autorisées : on rattache ce navigateur au compte choisi
+  useEffect(() => {
+    if (permission !== 'granted') return
+    activerPush(moi.id).then((reponse) => setErreurPush(reponse.ok ? '' : reponse.erreurs.map((e) => e.detail).join(' ')))
+  }, [moi.id, permission])
+
+  async function activerNotifications() {
+    const reponse = await activerPush(moi.id)
+    setPermission(permissionPush())
+    setErreurPush(reponse.ok ? '' : reponse.erreurs.map((e) => e.detail).join(' '))
+  }
+
+  // Cloche d'une conversation : la liste garde le même réglage que l'en-tête
+  const surNotifications = (idConv, actives) => setConversations((avant) => avant.map((c) => (
+    Number(c.id) === idConv ? { ...c, notifications_actives: actives ? '1' : '0' } : c)))
 
   // Temps réel : l'aperçu du dernier message de chaque conversation se met à jour
   const ids = conversations.map((c) => c.id).join(',')
@@ -88,6 +107,7 @@ function Messagerie({ moi, onChanger }) {
           <button className="bouton-lien" onClick={onChanger}><RefreshCw size={14} />Changer</button>
         </div>
         <h2>Messagerie</h2>
+        <BandeauNotifications permission={permission} erreur={erreurPush} onActiver={activerNotifications} />
         <ListeConversations titre="Canaux" items={canaux} idActive={idActive} moi={moi} onOuvrir={setIdActive} />
         <p className="aide">Un canal est créé pour chaque groupe du club. Seul·es les modérateur·rices du canal y publient.</p>
         <ListeConversations titre="Groupes de discussion" items={groupes} idActive={idActive} moi={moi} onOuvrir={setIdActive} />
@@ -95,9 +115,25 @@ function Messagerie({ moi, onChanger }) {
 
       <section className="zone">
         {active
-          ? <Conversation key={active.id} conv={active} moi={moi} onRetour={() => setIdActive(null)} />
+          ? <Conversation key={active.id} conv={active} moi={moi} onRetour={() => setIdActive(null)} onNotifications={surNotifications} />
           : <p className="vide">Choisissez une conversation.</p>}
       </section>
+    </div>
+  )
+}
+
+// Propose d'activer les notifications, ou explique pourquoi c'est impossible ici
+function BandeauNotifications({ permission, erreur, onActiver }) {
+  if (permission === 'granted' && !erreur) return null
+  let contenu
+  if (permission === 'indisponible') contenu = <span>{raisonIndisponible()}</span>
+  else if (permission === 'denied') contenu = <span>Notifications bloquées : autorisez-les dans les réglages du site.</span>
+  else contenu = <button className="bouton-lien" onClick={onActiver}><Bell size={14} />Activer les notifications</button>
+  return (
+    <div className="bandeau-notifs">
+      <BellOff size={16} className="cloche" aria-hidden="true" />
+      {contenu}
+      {erreur && <small className="erreur-notifs">{erreur}</small>}
     </div>
   )
 }

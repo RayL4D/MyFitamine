@@ -116,6 +116,7 @@ docker compose exec backend php spark migrate --all          # appliquer les mig
 docker compose exec backend php spark migrate:refresh        # tout recréer
 docker compose exec backend php spark db:seed <Seeder>       # données de démo d'une partie
 docker compose exec backend composer require <paquet>        # ajouter une librairie PHP
+docker compose exec backend php spark push:cles               # générer les clés des notifications push (à copier dans backend/.env)
 docker compose exec frontend npm install <paquet>            # ajouter une librairie JS
 ```
 

@@ -119,6 +119,9 @@ Base : `http://localhost:8080/api` (côté React, appeler simplement `/api/...` 
 | GET | `/conversations/{id}/messages` | – | Liste des messages |
 | POST | `/conversations/{id}/messages` | `{ "auteur_id": 1, "texte": "...", "message_cite_id": null }` | `200 { ok: true, erreurs: [] }` ou `403 { ok: false, erreurs: [...] }` |
 | POST | `/messages/{id}/supprimer` | `{ "demandeur_id": 1 }` | Idem |
+| GET | `/push/cle-publique` | – | `{ "cle": "<clé VAPID publique>" }` |
+| POST | `/adherents/{id}/abonnements-push` | Abonnement du navigateur (`{ endpoint, keys: { p256dh, auth } }`) | Idem |
+| POST | `/conversations/{id}/notifications` | `{ "adherent_id": 3, "actives": false }` | Idem (couper / réactiver pour cet·te adhérent·e) |
 
 ### Format d'une conversation
 
@@ -216,6 +219,14 @@ Props de `Conversation` : `conv` (objet conversation), `moi` (adhérent·e conne
 Variables utiles dans `Conversation` : `idConv`, `moderateur`, `peutEcrire`, `messages`, `setErreurs`.
 
 Styles : `src/messagerie/Messagerie.css` (version mobile ≤ 700 px). Les couleurs de la charte viennent de `src/App.css`.
+
+### Notifications push
+
+- Librairie serveur : `minishlink/web-push` (^10.1, MIT), clés VAPID dans `backend/.env` (`php spark push:cles` les génère).
+- Table `abonnements_push` (un navigateur = un abonnement, rattaché à l'adhérent·e connecté·e).
+- `NotificateurPush` envoie, après chaque publication ou suppression, un push aux membres de la conversation (sauf l'auteur·e et ceux qui ont coupé les notifications). Le contenu des messages n'est jamais envoyé.
+- `src/sw.js` (service worker) : une notification par conversation (« Équipe Seniors : 3 nouveaux messages »), le compteur baisse ou la notification disparaît si les messages sont supprimés.
+- `src/messagerie/notifications.js` : demande de permission et abonnement. Les notifications exigent https (tunnel Cloudflare) ; sur iPhone, l'appli doit être installée sur l'écran d'accueil.
 
 ---
 
