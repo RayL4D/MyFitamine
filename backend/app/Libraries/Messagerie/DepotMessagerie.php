@@ -17,14 +17,25 @@ class DepotMessagerie
         $this->db = Database::connect();
     }
 
-    /** Conversations d'un·e adhérent·e, avec son rôle dans chacune */
+    /**
+     * Conversations d'un·e adhérent·e, avec son rôle dans chacune, le nombre de membres
+     * et de modérateur·rices, et l'aperçu du dernier message (les plus récentes d'abord)
+     */
     public function conversationsDe(int $idAdherent): array
     {
         return $this->db->table('participations p')
-            ->select('c.id, c.nom, c.type, p.est_moderateur, p.notifications_actives')
+            ->select("c.id, c.nom, c.type, p.est_moderateur, p.notifications_actives,
+                      (SELECT COUNT(*) FROM participations x WHERE x.conversation_id = c.id) AS nb_membres,
+                      (SELECT COUNT(*) FROM participations x WHERE x.conversation_id = c.id AND x.est_moderateur) AS nb_moderateurs,
+                      d.id AS dernier_id, d.auteur_id AS dernier_auteur_id, d.date_envoi AS dernier_date,
+                      IF(d.supprime, 'Message supprimé', d.texte) AS dernier_texte,
+                      CONCAT(da.prenom, ' ', da.nom) AS dernier_auteur", false)
             ->join('conversations c', 'c.id = p.conversation_id')
+            ->join('messages d', 'd.id = (SELECT MAX(m2.id) FROM messages m2 WHERE m2.conversation_id = c.id)', 'left', false)
+            ->join('adherents da', 'da.id = d.auteur_id', 'left')
             ->where('p.adherent_id', $idAdherent)
-            ->orderBy('c.type, c.nom')
+            ->orderBy('d.date_envoi', 'DESC')
+            ->orderBy('c.nom')
             ->get()->getResultArray();
     }
 
@@ -36,8 +47,10 @@ class DepotMessagerie
                       IF(m.supprime, 'Message supprimé', m.texte) AS texte,
                       m.supprime, m.date_envoi, m.message_cite_id,
                       IF(c.supprime, 'Message supprimé', c.texte) AS texte_cite,
-                      CONCAT(ac.prenom, ' ', ac.nom) AS auteur_cite", false)
+                      CONCAT(ac.prenom, ' ', ac.nom) AS auteur_cite,
+                      COALESCE(pa.est_moderateur, 0) AS auteur_moderateur", false)
             ->join('adherents a', 'a.id = m.auteur_id')
+            ->join('participations pa', 'pa.conversation_id = m.conversation_id AND pa.adherent_id = m.auteur_id', 'left')
             ->join('messages c', 'c.id = m.message_cite_id', 'left')
             ->join('adherents ac', 'ac.id = c.auteur_id', 'left')
             ->where('m.conversation_id', $idConversation)

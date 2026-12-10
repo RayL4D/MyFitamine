@@ -36,6 +36,7 @@ export default defineConfig({
       devOptions: { enabled: true },
     }),
   ],
-  server: { host: true, proxy, watch },
+  // allowedHosts : adresses https des tunnels Cloudflare (tests sur téléphone, PWA, notifications)
+  server: { host: true, proxy, watch, allowedHosts: ['.trycloudflare.com'] },
   preview: { host: true, proxy },
 })

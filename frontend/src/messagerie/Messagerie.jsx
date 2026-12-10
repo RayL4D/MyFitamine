@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { getConversations, getMessages, publierMessage, supprimerMessage } from './api'
+import { useEffect, useState } from 'react'
+import { BellOff, RefreshCw } from 'lucide-react'
+import { getConversations } from './api'
 import { pusher } from './pusher'
+import Conversation from './Conversation'
+import { dateCourte, initiales, nomCourt } from './outils'
 import './Messagerie.css'
 
 // Comptes de démo (mêmes id que les seeders DemoSocle et DemoMessagerie)
@@ -8,8 +11,6 @@ const ADHERENTS = [
   { id: 2, nom: 'Julie Lemoine', role: 'Modératrice du canal Équipe Seniors' },
   { id: 3, nom: 'Kevin Simon', role: 'Adhérent' },
 ]
-
-const estModerateur = (conv) => Number(conv.est_moderateur) === 1
 
 /* Point d'entrée de la partie Messagerie (déclaré dans src/parties.js) */
 export default function PartieMessagerie() {
@@ -26,7 +27,7 @@ function ChoixAdherent({ onChoisir }) {
       <p>Démo de la messagerie : qui êtes-vous ?</p>
       {ADHERENTS.map((a) => (
         <button key={a.id} className="carte-adherent" onClick={() => onChoisir(a)}>
-          <span className="avatar">{a.nom[0]}</span>
+          <span className="avatar">{initiales(a.nom)}</span>
           <span><strong>{a.nom}</strong><small>{a.role}</small></span>
         </button>
       ))}
@@ -43,6 +44,34 @@ function Messagerie({ moi, onChanger }) {
     getConversations(moi.id).then(setConversations)
   }, [moi.id])
 
+  // Temps réel : l'aperçu du dernier message de chaque conversation se met à jour
+  const ids = conversations.map((c) => c.id).join(',')
+  useEffect(() => {
+    const abonnements = ids.split(',').filter(Boolean).map((id) => {
+      const nom = `conversation-${id}`
+      const chaine = pusher.subscribe(nom)
+      const surNouveau = (m) => {
+        if (!m.id) return
+        setConversations((avant) => avant.map((c) => (c.id === id
+          ? { ...c, dernier_id: m.id, dernier_auteur_id: m.auteur_id, dernier_auteur: m.auteur, dernier_texte: m.texte, dernier_date: m.date_envoi }
+          : c)))
+      }
+      const surSupprime = ({ id: idMessage }) => {
+        setConversations((avant) => avant.map((c) => (Number(c.dernier_id) === Number(idMessage)
+          ? { ...c, dernier_texte: 'Message supprimé' }
+          : c)))
+      }
+      chaine.bind('nouveau-message', surNouveau)
+      chaine.bind('message-supprime', surSupprime)
+      return { nom, chaine, surNouveau, surSupprime }
+    })
+    return () => abonnements.forEach(({ nom, chaine, surNouveau, surSupprime }) => {
+      chaine.unbind('nouveau-message', surNouveau)
+      chaine.unbind('message-supprime', surSupprime)
+      pusher.unsubscribe(nom)
+    })
+  }, [ids])
+
   const active = conversations.find((c) => Number(c.id) === idActive) ?? null
   const canaux = conversations.filter((c) => c.type === 'canal')
   const groupes = conversations.filter((c) => c.type === 'groupe')
@@ -52,11 +81,12 @@ function Messagerie({ moi, onChanger }) {
       <aside className="liste">
         <div className="compte">
           <span>Connecté·e : <strong>{moi.nom}</strong></span>
-          <button className="bouton-lien" onClick={onChanger}>Changer</button>
+          <button className="bouton-lien" onClick={onChanger}><RefreshCw size={14} />Changer</button>
         </div>
         <h2>Messagerie</h2>
-        <ListeConversations titre="Canaux" items={canaux} idActive={idActive} onOuvrir={setIdActive} />
-        <ListeConversations titre="Groupes de discussion" items={groupes} idActive={idActive} onOuvrir={setIdActive} />
+        <ListeConversations titre="Canaux" items={canaux} idActive={idActive} moi={moi} onOuvrir={setIdActive} />
+        <p className="aide">Un canal est créé pour chaque groupe du club. Seul·es les modérateur·rices du canal y publient.</p>
+        <ListeConversations titre="Groupes de discussion" items={groupes} idActive={idActive} moi={moi} onOuvrir={setIdActive} />
       </aside>
 
       <section className="zone">
@@ -68,138 +98,31 @@ function Messagerie({ moi, onChanger }) {
   )
 }
 
-function ListeConversations({ titre, items, idActive, onOuvrir }) {
+function ListeConversations({ titre, items, idActive, moi, onOuvrir }) {
+  if (items.length === 0) return null
   return (
     <>
       <h3>{titre}</h3>
-      {items.map((c) => (
-        <button key={c.id} className={`ligne ${Number(c.id) === idActive ? 'active' : ''}`} onClick={() => onOuvrir(Number(c.id))}>
-          <span className="avatar">{c.nom[0]}</span>
-          <span className="ligne-texte">
-            <strong>{c.nom}</strong>
-            <small>{c.type === 'canal' ? (estModerateur(c) ? 'Vous êtes modérateur·rice' : 'Lecture seule') : 'Tout le monde écrit'}</small>
-          </span>
-        </button>
-      ))}
-    </>
-  )
-}
-
-/* ---------- Une conversation : messages en temps réel, envoi, réponse, suppression ---------- */
-function Conversation({ conv, moi, onRetour }) {
-  const [messages, setMessages] = useState([])
-  const [texte, setTexte] = useState('')
-  const [cite, setCite] = useState(null)
-  const [erreurs, setErreurs] = useState([])
-  const fin = useRef(null)
-
-  const idConv = Number(conv.id)
-  const moderateur = conv.type === 'canal' && estModerateur(conv)
-  const peutEcrire = conv.type === 'groupe' || moderateur
-
-  useEffect(() => {
-    let actif = true
-    getMessages(idConv).then((liste) => { if (actif) setMessages(liste) })
-
-    // Temps réel : on écoute la chaîne Pusher de cette conversation
-    const chaine = pusher.subscribe(`conversation-${idConv}`)
-    chaine.bind('nouveau-message', (m) => {
-      if (!m.id) return // ignore les événements de test sans message enregistré
-      setMessages((avant) => (avant.some((x) => Number(x.id) === Number(m.id)) ? avant : [...avant, m]))
-    })
-    chaine.bind('message-supprime', ({ id }) =>
-      setMessages((avant) => avant.map((x) => {
-        if (Number(x.id) === Number(id)) return { ...x, supprime: '1', texte: 'Message supprimé' }
-        if (Number(x.message_cite_id) === Number(id)) return { ...x, texte_cite: 'Message supprimé' }
-        return x
-      })))
-
-    return () => {
-      actif = false
-      chaine.unbind_all()
-      pusher.unsubscribe(`conversation-${idConv}`)
-    }
-  }, [idConv])
-
-  useEffect(() => {
-    fin.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages.length])
-
-  async function envoyer(e) {
-    e.preventDefault()
-    const reponse = await publierMessage(idConv, { auteur_id: moi.id, texte, message_cite_id: cite ? Number(cite.id) : null })
-    setErreurs(reponse.erreurs ?? [])
-    if (reponse.ok) { setTexte(''); setCite(null) }
-  }
-
-  async function supprimer(m) {
-    const reponse = await supprimerMessage(Number(m.id), moi.id)
-    setErreurs(reponse.erreurs ?? [])
-  }
-
-  const peutSupprimer = (m) => Number(m.supprime) !== 1 && (Number(m.auteur_id) === moi.id || moderateur)
-
-  return (
-    <div className="conversation">
-      <header className="conv-entete">
-        <button className="bouton-retour" onClick={onRetour} aria-label="Retour aux conversations">‹</button>
-        <span className="avatar">{conv.nom[0]}</span>
-        <div>
-          <strong>{conv.nom}</strong>
-          <small>{conv.type === 'canal' ? 'Canal' : 'Groupe de discussion'}</small>
-        </div>
-      </header>
-
-      <div className="messages">
-        {messages.length === 0 && <p className="vide">Aucun message pour l'instant.</p>}
-        {messages.map((m) => {
-          const moiAuteur = Number(m.auteur_id) === moi.id
-          const supprime = Number(m.supprime) === 1
+      <div className="carte-liste">
+        {items.map((c) => {
+          const auteur = Number(c.dernier_auteur_id) === moi.id ? 'Vous' : nomCourt(c.dernier_auteur)
           return (
-            <div key={m.id} className={`message-ligne ${moiAuteur ? 'a-droite' : ''}`}>
-              <div className={`bulle ${moiAuteur ? 'envoyee' : 'recue'} ${supprime ? 'supprimee' : ''}`}>
-                {!moiAuteur && !supprime && <span className="auteur">{m.auteur}</span>}
-                {m.message_cite_id && !supprime && (
-                  <span className="citation"><strong>{m.auteur_cite}</strong>{m.texte_cite}</span>
-                )}
-                <span className="texte">{m.texte}</span>
-                {!supprime && <span className="heure">{m.date_envoi?.slice(11, 16)}</span>}
-              </div>
-              {!supprime && (
-                <div className="actions">
-                  <button onClick={() => setCite(m)}>Répondre</button>
-                  {peutSupprimer(m) && <button className="danger" onClick={() => supprimer(m)}>Supprimer</button>}
-                </div>
-              )}
-            </div>
+            <button key={c.id} className={`ligne ${Number(c.id) === idActive ? 'active' : ''}`} onClick={() => onOuvrir(Number(c.id))}>
+              <span className="avatar" aria-hidden="true">{initiales(c.nom)}</span>
+              <span className="ligne-texte">
+                <span className="ligne-haut">
+                  <strong>{c.nom}</strong>
+                  <small className="ligne-date">{dateCourte(c.dernier_date)}</small>
+                </span>
+                <span className="ligne-bas">
+                  <small className="apercu">{c.dernier_texte ? `${auteur} : ${c.dernier_texte}` : 'Aucun message'}</small>
+                  {Number(c.notifications_actives) === 0 && <BellOff size={16} aria-label="Notifications coupées" className="cloche" />}
+                </span>
+              </span>
+            </button>
           )
         })}
-        <div ref={fin} />
       </div>
-
-      {erreurs.length > 0 && (
-        <div className="erreurs" role="alert">
-          {erreurs.map((er, i) => <p key={i}>{er.detail}</p>)}
-        </div>
-      )}
-
-      {peutEcrire ? (
-        <form className="saisie" onSubmit={envoyer}>
-          {cite && (
-            <div className="reponse-en-cours">
-              <span><strong>Répondre à {cite.auteur}</strong>{cite.texte}</span>
-              <button type="button" onClick={() => setCite(null)} aria-label="Annuler la réponse">×</button>
-            </div>
-          )}
-          <div className="saisie-ligne">
-            <button type="button" className="bouton-plus" aria-label="Plus d'options (joindre, sondage…)">+</button>
-            <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder={conv.type === 'canal' ? 'Publier dans le canal' : 'Écrire un message'} />
-            <button type="submit" className="bouton-envoyer">Envoyer</button>
-          </div>
-        </form>
-      ) : (
-        <p className="lecture-seule">Seul·es les modérateur·rices du canal peuvent publier.</p>
-      )}
-    </div>
+    </>
   )
 }
