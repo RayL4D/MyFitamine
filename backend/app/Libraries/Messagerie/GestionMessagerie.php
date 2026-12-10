@@ -14,7 +14,12 @@ class GestionMessagerie
     public function __construct()
     {
         $this->depot   = new DepotMessagerie();
-        $this->service = new ServiceMessages($this->depot, new VerificateurMessagerie(), new DiffuseurPusher());
+        $this->service = new ServiceMessages(
+            $this->depot,
+            new VerificateurMessagerie(),
+            new DiffuseurPusher(),
+            new NotificateurPush($this->depot)
+        );
     }
 
     public function getConversations(int $idAdherent): array
@@ -37,5 +42,34 @@ class GestionMessagerie
     public function supprimerMessage(int $idDemandeur, int $idMessage): array
     {
         return $this->service->supprimer($idDemandeur, $idMessage);
+    }
+
+    /** Clé publique VAPID que le navigateur utilise pour s'abonner aux notifications ('' si non configurée) */
+    public function getClePubliquePush(): string
+    {
+        return NotificateurPush::clePublique();
+    }
+
+    /**
+     * Enregistre l'appareil d'un·e adhérent·e pour les notifications push (EX-MSG-03).
+     *
+     * @param array $abonnement ['endpoint' => ..., 'p256dh' => ..., 'auth' => ...]
+     * @return Erreur[] liste vide si l'appareil est enregistré
+     */
+    public function abonnerAuxNotifications(int $idAdherent, array $abonnement): array
+    {
+        return $this->service->abonner($idAdherent, $abonnement);
+    }
+
+    /** @return Erreur[] liste vide si le réglage est enregistré */
+    public function changerNotifications(int $idAdherent, int $idConversation, bool $actives): array
+    {
+        return $this->service->changerNotifications($idAdherent, $idConversation, $actives);
+    }
+
+    /** L'adhérent·e a lu la conversation jusqu'au dernier message : son compteur de non-lus revient à 0 */
+    public function marquerLu(int $idAdherent, int $idConversation): array
+    {
+        return $this->service->marquerLu($idAdherent, $idConversation);
     }
 }
