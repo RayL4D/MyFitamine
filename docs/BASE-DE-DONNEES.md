@@ -1,6 +1,6 @@
 # Base de données MyFitamine
 
-> Version 0.1 · 10/12/2026 · **Proposition à valider par le groupe** (voir la section 6).
+> Version 0.2 · 10/12/2026 · Décisions prises en section 6 : pour en changer une, en discuter en groupe puis mettre ce document à jour.
 > Construite à partir des bases de démo des 6 parties : Adhésions, Paiements & Agenda, Documents, Votes, Propositions, Messagerie.
 
 ## 1. Principe
@@ -138,14 +138,22 @@ php spark db:seed Demo<Partie>     # puis les seeders des parties
 
 Adresses e-mail : `prenom.nom@example.com` (sans accents).
 
-## 6. Décisions à valider en groupe
+## 6. Décisions prises
 
-1. **Comptes de connexion** : la partie Adhésions garde Shield. Les autres parties retirent `pseudo` et `mot_de_passe` de leurs tables. La connexion se fait par e-mail et mot de passe, dans Shield.
-2. **E-mail** : `adherents.email` est l'adresse de contact. Elle doit être la même que l'identifiant de connexion de Shield ; la partie Adhésions renseigne les deux à la création du compte.
-3. **Un seul responsable par groupe** (`groupes.responsable_id`), comme le prévoyaient les parties Paiements et Propositions. Si un groupe doit avoir plusieurs responsables, on passera à une colonne `est_responsable` dans `groupe_membres`.
-4. **Propositions** : les parties Votes et Propositions ont chacune une table `propositions`. Proposition : **une seule table**, créée par la partie Propositions, avec `etat` parmi `en_edition | bloquee | validee | rejetee`. La partie Votes s'y relie par `votes.proposition_id`.
-5. **Cotisation** : le tarif et la formule (annuelle ou mensuelle) d'un adhérent sortent de `adherents` et vont dans une table `cotisations`, créée par la partie Paiements.
-6. **Paramètres de l'association** (quorum, majorité, âge minimum pour voter) : restent dans la partie Votes (`parametres_association`) tant qu'aucune autre partie n'en a besoin.
+Chaque décision reprend ce que la majorité des parties avait déjà construit.
+
+| # | Sujet | Décision | Pourquoi |
+|---|---|---|---|
+| 1 | Connexion | **Shield** (partie Adhésions) gère les comptes et les mots de passe, avec l'e-mail comme identifiant. Les autres parties ne stockent ni `pseudo` ni `mot_de_passe`. | La partie Adhésions l'utilise déjà (invitations, connexions) ; c'est la librairie officielle de CodeIgniter 4 et elle hache les mots de passe. |
+| 2 | E-mail | `adherents.email` est la même adresse que l'identifiant Shield. La partie Adhésions renseigne les deux à la création du compte. | Les parties Votes et Paiements ont besoin de l'e-mail sans dépendre des tables internes de Shield. |
+| 3 | Responsable de groupe | **Un seul responsable par groupe** : `groupes.responsable_id`. | Les parties Paiements (`responsable_id`) et Propositions (un responsable unique imposé par la base) l'avaient déjà ; les parties Documents et Votes n'utilisent qu'un responsable dans leurs données. |
+| 4 | Bureau | Un booléen `adherents.est_bureau`. | Même information que `role = 'bureau'` (Paiements, Documents) et `estBureau` (Votes). |
+| 5 | Propositions | **Une seule table `propositions`**, créée par la partie Propositions, avec `etat` parmi `en_edition`, `bloquee`, `validee`, `rejetee`. La partie Votes s'y relie par `votes.proposition_id` (vide pour un vote sans proposition). | Les deux parties décrivaient la même chose : une proposition rédigée par un groupe, puis soumise au vote. |
+| 6 | Cotisation | Le tarif et la formule d'un adhérent vont dans une table `cotisations` de la partie Paiements, pas dans `adherents`. | Seule la partie Paiements s'en sert. |
+| 7 | Paramètres de l'association | Quorum, majorité et âge minimum de vote restent dans la partie Votes (`parametres_association`). | Seule la partie Votes s'en sert pour l'instant. |
+| 8 | Âge et minorité | Calculés par la vue `vue_adherents` à partir de `date_naissance`, jamais stockés. | Un âge stocké devient faux chaque année ; les parties Votes et Documents en ont besoin. |
+| 9 | Départ d'un adhérent | On remplit `deleted_at` au lieu de supprimer la ligne. | L'historique des messages, paiements, documents et votes reste cohérent. |
+| 10 | Conversations de la messagerie | La messagerie garde ses propres participants (`participations`) et ses modérateurs, indépendamment des groupes du socle. | Un groupe de discussion (ex. covoiturage) ne correspond pas forcément à une équipe. |
 
 ## 7. Ce que chaque partie doit adapter
 
@@ -171,13 +179,13 @@ Adresses e-mail : `prenom.nom@example.com` (sans accents).
 **Votes**
 - [ ] Ne plus créer `Adherent`, `Groupe` ni `Appartenance`. Supprimer la migration `AjouterBureauAdherent` (`est_bureau` est déjà dans le socle).
 - [ ] Âge du votant : `vue_adherents.age`.
-- [ ] `votes.proposition_id` → `propositions.id`, selon la décision 4.
+- [ ] `votes.proposition_id` → `propositions.id`, selon la décision 5.
 
 **Propositions**
 - [ ] Ne plus créer `adherents`, `groupes` ni `groupe_membres`.
 - [ ] Rôle `responsable` → `groupes.responsable_id` (la colonne calculée `groupe_resp` n'est plus nécessaire).
-- [ ] `cree_le`, `modifie_le` → `created_at`, `updated_at` ; compléter `etat` selon la décision 4.
+- [ ] `cree_le`, `modifie_le` → `created_at`, `updated_at` ; compléter `etat` selon la décision 5.
 
-**Messagerie**
-- [ ] Ne plus créer `adherents` dans `CreerMessagerie` ; clés étrangères vers le socle.
-- [ ] `DemoMessagerie` : Julie = 2 (modératrice du canal Seniors), Kevin = 3.
+**Messagerie** : fait dans la branche `feat/RL_Messagerie_0002`.
+- [x] Ne plus créer `adherents` dans `CreerMessagerie` ; clés étrangères vers le socle.
+- [x] `DemoMessagerie` : Julie = 2 (modératrice du canal Seniors), Kevin = 3.
