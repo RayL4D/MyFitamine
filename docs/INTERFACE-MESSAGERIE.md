@@ -222,7 +222,7 @@ Styles : `src/messagerie/Messagerie.css` (version mobile ≤ 700 px). Les couleu
 
 ### Notifications push
 
-- Librairie serveur : `minishlink/web-push` (^10.1, MIT), clés VAPID dans `backend/.env` (`php spark push:cles` les génère).
+- Librairie serveur : `minishlink/web-push` (^11, MIT ; la v10 exige Guzzle 7 alors que Pusher utilise Guzzle 8), clés VAPID dans `backend/.env` (`php spark push:cles` les génère).
 - Table `abonnements_push` (un navigateur = un abonnement, rattaché à l'adhérent·e connecté·e).
 - `NotificateurPush` envoie, après chaque publication ou suppression, un push aux membres de la conversation (sauf l'auteur·e et ceux qui ont coupé les notifications). Le contenu des messages n'est jamais envoyé.
 - `src/sw.js` (service worker) : une notification par conversation (« Équipe Seniors : 3 nouveaux messages »), le compteur baisse ou la notification disparaît si les messages sont supprimés.
