@@ -77,6 +77,12 @@ class NotificateurPush
 
         // Un appareil désabonné (application désinstallée, autorisation retirée) est oublié
         foreach ($this->webPush->flush() as $rapport) {
+            // Trace dans writable/logs : utile pour comprendre une notification qui n'arrive pas
+            log_message($rapport->isSuccess() ? 'info' : 'error', 'Push {etat} vers {fin} : {raison}', [
+                'etat'   => $rapport->isSuccess() ? 'envoyé' : 'refusé',
+                'fin'    => substr($rapport->getEndpoint(), 0, 60),
+                'raison' => $rapport->isSuccess() ? 'OK' : $rapport->getReason(),
+            ]);
             if ($rapport->isSubscriptionExpired()) {
                 $this->depot->supprimerAbonnement($rapport->getEndpoint());
             }
