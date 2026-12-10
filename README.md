@@ -157,6 +157,7 @@ docs/
 | Vote | François SINER | `feat/FS_Vote_0001` | [docs/INTERFACE-VOTE.md](docs/INTERFACE-VOTE.md) |
 | Paiements | Kevin SIMON | `feat/KS_PaiementsAgenda_0001` | [docs/INTERFACE-PAIEMENTS.md](docs/INTERFACE-PAIEMENTS.md) |
 | Agenda | Kevin SIMON | `feat/KS_PaiementsAgenda_0001` | [docs/INTERFACE-AGENDA.md](docs/INTERFACE-AGENDA.md) |
+| Documents | Matis BENASSE | `feat/MB_Documents_0002` | [docs/INTERFACE-DOCUMENTS.md](docs/INTERFACE-DOCUMENTS.md) |
 
 Pour contribuer ou intégrer une partie déjà commencée : [docs/CONTRIBUER.md](docs/CONTRIBUER.md).
 Librairies utilisées et justification : registre des librairies (Google Docs du groupe).

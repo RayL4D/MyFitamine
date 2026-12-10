@@ -10,6 +10,7 @@ import Agenda from './paiements-agenda/Agenda.jsx'
 import Paiements from './paiements-agenda/Paiements.jsx'
 
 import PropositionPartagee from './propositionpartagee/PropositionPartagee.jsx'
+import Documents from './documents/Documents.jsx'
 
 export const PARTIES = [
   { id: 'messagerie', nom: 'Messagerie', composant: Messagerie },
@@ -17,4 +18,5 @@ export const PARTIES = [
   { id: 'agenda', nom: 'Agenda', composant: Agenda },
   { id: 'paiements', nom: 'Paiements', composant: Paiements },
   { id: 'propositionpartagee', nom: 'Proposition partagée', composant: PropositionPartagee },
+  { id: 'documents', nom: 'Documents', composant: Documents },
 ]

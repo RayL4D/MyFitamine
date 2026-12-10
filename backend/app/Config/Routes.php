@@ -55,4 +55,20 @@ $routes->group('api', static function ($routes) {
     $routes->get('proposition/yjs/(:num)', 'Api\PropositionPartagee::yjs/$1');
     $routes->post('proposition/sauvegarde/(:num)', 'Api\PropositionPartagee::sauvegarde/$1');
 
+    // Documents
+    $routes->get('documents', 'Api\Documents::index');
+    $routes->get('documents/adherents-demo', 'Api\Documents::adherentsDemo');
+    $routes->get('documents/sans-droit-image', 'Api\Documents::sansDroitImage');
+    $routes->get('documents/mes-demandes', 'Api\Documents::mesDemandes');
+    $routes->get('documents/bureau/(demandes|corbeille|journal)', 'Api\Documents::bureau/$1');
+    $routes->get('documents/(:num)', 'Api\Documents::detail/$1');
+    $routes->get('documents/(:num)/telecharger', 'Api\Documents::telecharger/$1');
+    $routes->post('documents', 'Api\Documents::deposer');
+    $routes->post('documents/(:num)/versions', 'Api\Documents::publierVersion/$1');
+    $routes->post('documents/(:num)/demandes', 'Api\Documents::demanderSuppression/$1');
+    $routes->post('documents/(:num)/supprimer', 'Api\Documents::supprimer/$1');
+    $routes->post('documents/(:num)/restaurer', 'Api\Documents::restaurer/$1');
+    $routes->post('documents/demandes/(:num)/refuser', 'Api\Documents::refuser/$1');
+    $routes->post('documents/demandes/(:num)/accepter', 'Api\Documents::accepter/$1');
+    $routes->post('documents/demandes/(:num)/cloturer', 'Api\Documents::cloturer/$1');
 });
