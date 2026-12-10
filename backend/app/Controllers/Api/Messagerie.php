@@ -88,6 +88,25 @@ class Messagerie extends BaseController
         return $this->repondre($this->messagerie->marquerLu((int) ($corps['adherent_id'] ?? 0), $idConversation));
     }
 
+    /** GET /api/messagerie/adherents : personnes que l'on peut ajouter à un groupe */
+    public function adherents()
+    {
+        return $this->response->setJSON($this->messagerie->getAdherents());
+    }
+
+    /** POST /api/conversations  { createur_id, nom, membres: [id, …] } → { ok, erreurs, id } */
+    public function creerGroupe()
+    {
+        $corps    = $this->request->getJSON(true) ?? [];
+        $resultat = $this->messagerie->creerGroupe(
+            (int) ($corps['createur_id'] ?? 0),
+            (string) ($corps['nom'] ?? ''),
+            array_map('intval', (array) ($corps['membres'] ?? []))
+        );
+
+        return $this->repondre($resultat['erreurs'])->setJSON(['ok' => $resultat['erreurs'] === [], 'erreurs' => $resultat['erreurs'], 'id' => $resultat['id']]);
+    }
+
     /** 200 si tout va bien, 403 avec la liste des erreurs sinon */
     private function repondre(array $erreurs)
     {

@@ -16,6 +16,8 @@ $routes->group('api', static function ($routes) {
     $routes->post('adherents/(:num)/abonnements-push', 'Api\Messagerie::abonner/$1');
     $routes->post('conversations/(:num)/notifications', 'Api\Messagerie::notifications/$1');
     $routes->post('conversations/(:num)/lu', 'Api\Messagerie::lu/$1');
+    $routes->get('messagerie/adherents', 'Api\Messagerie::adherents');
+    $routes->post('conversations', 'Api\Messagerie::creerGroupe');
 
     // Vote
     $routes->get('votes', 'Api\Vote::index');

@@ -10,4 +10,5 @@ enum ContexteErreur: string
     case ABONNEMENT    = 'ABONNEMENT';
     case NOTIFICATIONS = 'NOTIFICATIONS';
     case LECTURE       = 'LECTURE';
+    case CREATION      = 'CREATION';
 }

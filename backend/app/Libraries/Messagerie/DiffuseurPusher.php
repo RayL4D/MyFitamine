@@ -22,6 +22,13 @@ class DiffuseurPusher
         );
     }
 
+    /** Prévient chaque membre qu'il fait partie d'une nouvelle conversation (chaîne « adherent-{id} ») */
+    public function conversationCreee(int $idConversation, array $idsMembres): void
+    {
+        $this->pusher->trigger(array_map(static fn (int $id) => 'adherent-' . $id, $idsMembres),
+            'nouvelle-conversation', ['conversation_id' => $idConversation]);
+    }
+
     public function messagePublie(int $idConversation, array $message): void
     {
         $this->pusher->trigger('conversation-' . $idConversation, 'nouveau-message', $message);

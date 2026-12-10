@@ -32,6 +32,22 @@ class GestionMessagerie
         return $this->depot->messages($idConversation);
     }
 
+    /** Adhérent·es proposé·es quand on compose un groupe de discussion */
+    public function getAdherents(): array
+    {
+        return $this->depot->adherents();
+    }
+
+    /**
+     * Crée un groupe de discussion ; le ou la créateur·rice en fait partie d'office.
+     * @param int[] $idsMembres autres membres
+     * @return array{erreurs: Erreur[], id: int|null}
+     */
+    public function creerGroupe(int $idCreateur, string $nom, array $idsMembres): array
+    {
+        return $this->service->creerGroupe($idCreateur, $nom, $idsMembres);
+    }
+
     /** @return Erreur[] liste vide si le message est publié */
     public function publierMessage(int $idAuteur, int $idConversation, string $texte, ?int $idMessageCite): array
     {

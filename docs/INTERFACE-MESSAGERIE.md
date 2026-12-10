@@ -61,6 +61,7 @@ Réinitialiser : `php spark migrate:refresh --all`, puis `php spark db:seed Demo
 
 | Action | Groupe de discussion | Canal |
 |---|---|---|
+| Créer | Tout·e adhérent·e (nom de 1 à 100 caractères, au moins une autre personne ; le ou la créateur·rice en fait partie) | Automatique, un canal par groupe du club |
 | Lire | Membre | Membre |
 | Publier | Tout membre | Modérateur·rice uniquement |
 | Supprimer un message | Son auteur·rice | Son auteur·rice ou un·e modérateur·rice |
@@ -121,6 +122,8 @@ Base : `http://localhost:8080/api` (côté React, appeler simplement `/api/...` 
 | POST | `/messages/{id}/supprimer` | `{ "demandeur_id": 1 }` | Idem |
 | GET | `/push/cle-publique` | – | `{ "cle": "<clé VAPID publique>" }` |
 | POST | `/adherents/{id}/abonnements-push` | Abonnement du navigateur (`{ endpoint, keys: { p256dh, auth } }`) | Idem |
+| GET | `/messagerie/adherents` | – | Adhérent·es que l'on peut ajouter à un groupe (`id`, `prenom`, `nom`) |
+| POST | `/conversations` | `{ "createur_id": 3, "nom": "Sortie bowling", "membres": [2, 6] }` | `200 { ok: true, erreurs: [], id: 3 }` ou `403` (`NOM_INVALIDE`, `MEMBRES_MANQUANTS`, `ADHERENT_INCONNU`) ; chaque membre reçoit l'événement Pusher `nouvelle-conversation` sur la chaîne `adherent-{id}` |
 | POST | `/conversations/{id}/lu` | `{ "adherent_id": 3 }` | Idem (la conversation est lue : `non_lus` repasse à 0) |
 | POST | `/conversations/{id}/notifications` | `{ "adherent_id": 3, "actives": false }` | Idem (couper / réactiver pour cet·te adhérent·e) |
 

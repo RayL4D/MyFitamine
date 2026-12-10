@@ -2,7 +2,7 @@
 
 /** « Julie Lemoine » → « Julie L. » */
 export function nomCourt(nomComplet = '') {
-  const [prenom, ...reste] = nomComplet.trim().split(/\s+/)
+  const [prenom, ...reste] = (nomComplet ?? '').trim().split(/\s+/)
   return reste.length ? `${prenom} ${reste.join(' ')[0]}.` : prenom
 }
 

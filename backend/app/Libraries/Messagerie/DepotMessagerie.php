@@ -126,6 +126,37 @@ class DepotMessagerie
             ->update(['notifications_actives' => $actives]);
     }
 
+    // ---------- Création d'un groupe de discussion ----------
+
+    /** Adhérent·es que l'on peut ajouter à un groupe (hors comptes supprimés) */
+    public function adherents(): array
+    {
+        return $this->db->table('adherents')->select('id, prenom, nom')
+            ->where('deleted_at', null)->orderBy('prenom')->orderBy('nom')
+            ->get()->getResultArray();
+    }
+
+    /** @param int[] $ids @return int[] ceux qui existent */
+    public function adherentsExistants(array $ids): array
+    {
+        return $ids === [] ? [] : array_map('intval', array_column(
+            $this->db->table('adherents')->select('id')->whereIn('id', $ids)->where('deleted_at', null)->get()->getResultArray(), 'id'));
+    }
+
+    /** Crée le groupe et ses participations ; renvoie l'identifiant de la conversation */
+    public function creerGroupe(string $nom, array $idsParticipants): int
+    {
+        $this->db->transStart();
+        $this->db->table('conversations')->insert(['nom' => $nom, 'type' => 'groupe']);
+        $id = (int) $this->db->insertID();
+        $this->db->table('participations')->insertBatch(array_map(static fn (int $idAdherent) => [
+            'conversation_id' => $id, 'adherent_id' => $idAdherent, 'est_moderateur' => false,
+        ], $idsParticipants));
+        $this->db->transComplete();
+
+        return $id;
+    }
+
     /** Tous les messages actuels de la conversation deviennent lus pour cet·te adhérent·e */
     public function marquerLu(int $idConversation, int $idAdherent): void
     {
