@@ -57,6 +57,7 @@ Lancement, dans deux terminaux :
 cd backend
 composer install
 php spark migrate --all
+php spark db:seed DemoMessagerie   # données de démo de la messagerie
 php spark serve
 
 # Terminal 2 : application sur http://localhost:5173
