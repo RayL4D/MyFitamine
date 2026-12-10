@@ -27,9 +27,9 @@ Exemple complet : la partie Messagerie, branche `feat/RL_Messagerie_0001` (`back
 
 Vous avez déjà du code dans votre propre projet ? Voici comment le ramener dans le dépôt commun sans écraser celui des autres.
 
-### Étape 1 : récupérer le dépôt et lancer Docker
+### Étape 1 : récupérer le dépôt et lancer le projet
 
-Suivez « Premier lancement » dans le [README](../README.md). Vérifiez que l'application s'ouvre sur http://localhost:5173.
+Suivez « Installation » dans le [README](../README.md), avec ou sans Docker. Vérifiez que l'application s'ouvre sur http://localhost:5173.
 
 ### Étape 2 : créer votre branche à partir d'`alpha`
 
@@ -70,14 +70,19 @@ Avant de créer une table, vérifiez qu'une autre partie ne la crée pas déjà 
 - Pour une table d'une autre partie, utilisez une clé étrangère vers son `id`, et ne modifiez pas sa migration.
 - Une modification de table existante = **une nouvelle migration**, jamais une migration déjà partagée qu'on réécrit.
 
-### Étape 5 : tester dans Docker
+### Étape 5 : tester chez vous
 
 ```bash
+# Sans Docker (dans backend/)
+php spark migrate --all
+php spark db:seed Demo<Partie>
+
+# Avec Docker
 docker compose exec backend php spark migrate --all
 docker compose exec backend php spark db:seed Demo<Partie>
 ```
 
-Testez votre API (Postman) et votre écran, puis vérifiez que les autres parties marchent toujours.
+Testez votre API (Postman) et votre écran, puis vérifiez que les autres parties marchent toujours. La vérification finale sur `alpha` est faite sous Docker, sur la machine des démonstrations.
 
 ### Étape 6 : envoyer et ouvrir une Pull Request vers `alpha`
 
@@ -112,6 +117,6 @@ Chaque jour avant de coder :
 ```bash
 git checkout alpha && git pull
 git checkout feat/<votre-branche> && git merge alpha
-docker compose exec backend composer install
-docker compose exec backend php spark migrate --all
+cd backend && composer install && php spark migrate --all
+# (avec Docker : docker compose exec backend composer install, puis … php spark migrate --all)
 ```
