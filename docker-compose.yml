@@ -39,6 +39,7 @@ services:
       - "8080:80"
     volumes:
       - ./backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor # librairies PHP côté Linux (plus rapide que via Windows)
     # Installe les dépendances PHP au premier lancement, puis démarre Apache
     command: >
       sh -c "[ -f vendor/autoload.php ] || composer install --no-interaction &&
@@ -59,7 +60,7 @@ services:
       - "5173:5173"
     volumes:
       - ./frontend:/app
-      - /app/node_modules # node_modules propre au conteneur (Linux), distinct de celui de Windows
+      - frontend-node-modules:/app/node_modules # node_modules propre au conteneur (Linux), conservé entre deux lancements
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
 
   phpmyadmin:
@@ -74,3 +75,5 @@ services:
 
 volumes:
   db-data:
+  backend-vendor:
+  frontend-node-modules:

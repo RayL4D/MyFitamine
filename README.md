@@ -99,7 +99,8 @@ Sans Docker, mêmes commandes sans le préfixe `docker compose exec backend` / `
 
 
 ```bash
-docker compose up -d                 # démarrer
+docker compose up -d                 # démarrer (ajouter --build seulement si le Dockerfile a changé)
+docker compose stop                  # mettre en pause (redémarrage rapide avec docker compose start)
 docker compose down                  # arrêter (les données restent)
 docker compose down -v               # arrêter ET effacer la base
 docker compose logs -f backend       # voir les logs (backend, frontend, db)
@@ -111,6 +112,8 @@ docker compose exec frontend npm install <paquet>            # ajouter une libra
 ```
 
 Après un `git pull` qui ajoute des librairies : `docker compose exec backend composer install` et `docker compose restart frontend`.
+
+Avec Docker, les librairies PHP (`vendor/`) sont dans un volume Docker pour aller plus vite : le dossier `backend/vendor` de votre disque n'est pas utilisé par l'application.
 
 ## Organisation du code
 
