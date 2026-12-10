@@ -28,7 +28,7 @@ React (POST /api/...) → Contrôleur → Façade GestionMessagerie → ServiceM
 ## 2. Modèle de données
 
 ```
-adherents      (id, prenom, nom)
+adherents      socle commun (voir docs/BASE-DE-DONNEES.md)
 conversations  (id, nom, type ENUM('canal','groupe'))
 participations (conversation_id, adherent_id)  PK composée
                est_moderateur BOOLEAN, notifications_actives BOOLEAN
@@ -38,21 +38,22 @@ messages       (id, conversation_id, auteur_id, texte TEXT,
 
 - Clés étrangères en `CASCADE` vers `conversations` et `adherents`.
 - Un message supprimé n'est **pas** effacé : `supprime = 1`, et l'API renvoie le texte « Message supprimé ».
-- La table `adherents` est une version minimale pour la démo ; elle sera remplacée par celle de la partie Adhérents.
+- La table `adherents` vient du **socle commun** (migration `CreerSocle`) : la messagerie ne la crée pas. Voir [BASE-DE-DONNEES.md](BASE-DE-DONNEES.md).
 
-Données de démo (seeder `DemoMessagerie`) :
+Données de démo (seeder `DemoMessagerie`, à lancer après `DemoSocle`) :
 
 | id | Adhérent·e | Rôle |
 |---|---|---|
-| 1 | Julie M. | Modératrice du canal 1, membre du groupe 2 |
-| 2 | Kevin S. | Membre du canal 1 (lecture seule), membre du groupe 2 |
+| 2 | Julie Lemoine | Modératrice du canal 1, membre du groupe 2 |
+| 3 | Kevin Simon | Membre du canal 1 (lecture seule), membre du groupe 2 |
+| 6, 10 | Hugo Dubois, Mamadou Diallo | Membres du canal 1 (lecture seule) |
 
 | id | Conversation | Type |
 |---|---|---|
 | 1 | Équipe Seniors | canal |
 | 2 | Covoiturage Seniors | groupe |
 
-Réinitialiser : `php spark migrate:refresh` puis `php spark db:seed DemoMessagerie`.
+Réinitialiser : `php spark migrate:refresh --all`, puis `php spark db:seed DemoSocle` et `php spark db:seed DemoMessagerie`.
 
 ---
 
@@ -131,13 +132,13 @@ Base : `http://localhost:8080/api` (côté React, appeler simplement `/api/...` 
 {
   "id": "4",
   "auteur_id": "1",
-  "auteur": "Julie M.",
+  "auteur": "Julie Lemoine",
   "texte": "Je passe te prendre à 13 h 45 !",
   "supprime": "0",
   "date_envoi": "2026-12-10 10:42:00",
   "message_cite_id": "3",
   "texte_cite": "Qui peut me prendre samedi… ?",
-  "auteur_cite": "Kevin S."
+  "auteur_cite": "Kevin Simon"
 }
 ```
 
@@ -223,7 +224,8 @@ Ce qu'il ne faut **pas** changer sans me prévenir : le nom des chaînes Pusher,
 ```bash
 # Backend (WAMP / MySQL démarré, base "myfitamine")
 cd backend
-php spark migrate
+php spark migrate --all
+php spark db:seed DemoSocle
 php spark db:seed DemoMessagerie
 php spark serve            # http://localhost:8080
 

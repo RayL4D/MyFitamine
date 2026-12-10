@@ -3,10 +3,10 @@ import { getConversations, getMessages, publierMessage, supprimerMessage } from 
 import { pusher } from './pusher'
 import './Messagerie.css'
 
-// Comptes de démo (mêmes id que le seeder DemoMessagerie)
+// Comptes de démo (mêmes id que les seeders DemoSocle et DemoMessagerie)
 const ADHERENTS = [
-  { id: 1, nom: 'Julie M.', role: 'Modératrice du canal Équipe Seniors' },
-  { id: 2, nom: 'Kevin S.', role: 'Adhérent' },
+  { id: 2, nom: 'Julie Lemoine', role: 'Modératrice du canal Équipe Seniors' },
+  { id: 3, nom: 'Kevin Simon', role: 'Adhérent' },
 ]
 
 const estModerateur = (conv) => Number(conv.est_moderateur) === 1

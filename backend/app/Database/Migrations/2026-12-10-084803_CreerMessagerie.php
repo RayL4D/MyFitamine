@@ -4,19 +4,14 @@ namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
 
+/**
+ * Tables de la messagerie. Les adhérent·es viennent du socle commun
+ * (migration CreerSocle, table adherents), qui s'exécute avant.
+ */
 class CreerMessagerie extends Migration
 {
     public function up()
     {
-        // Adhérent·es (version minimale pour la démo)
-        $this->forge->addField([
-            'id'     => ['type' => 'INT', 'unsigned' => true, 'auto_increment' => true],
-            'prenom' => ['type' => 'VARCHAR', 'constraint' => 50],
-            'nom'    => ['type' => 'VARCHAR', 'constraint' => 50],
-        ]);
-        $this->forge->addKey('id', true);
-        $this->forge->createTable('adherents');
-
         // Conversations : canaux et groupes de discussion
         $this->forge->addField([
             'id'   => ['type' => 'INT', 'unsigned' => true, 'auto_increment' => true],
@@ -59,6 +54,5 @@ class CreerMessagerie extends Migration
         $this->forge->dropTable('messages', true);
         $this->forge->dropTable('participations', true);
         $this->forge->dropTable('conversations', true);
-        $this->forge->dropTable('adherents', true);
     }
 }

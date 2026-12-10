@@ -2,7 +2,7 @@
   "info": {
     "name": "MyFitamine · Messagerie",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Tests de l'API de messagerie (CodeIgniter 4). Données de démo : Julie (id 1) modératrice du canal 1 « Équipe Seniors », Kevin (id 2) simple membre ; conversation 2 = groupe de discussion « Covoiturage Seniors »."
+    "description": "Tests de l'API de messagerie (CodeIgniter 4). À lancer sur une base fraîche (DemoSocle puis DemoMessagerie). Julie Lemoine (id 2) modératrice du canal 1 « Équipe Seniors », Kevin Simon (id 3) simple membre ; conversation 2 = groupe de discussion « Covoiturage Seniors ». Messages de démo : 1-2 de Julie dans le canal, 3 et 5 de Kevin et 4 et 6 de Julie dans le groupe."
   },
   "variable": [
     {
@@ -20,7 +20,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/adherents/2/conversations",
+              "raw": "{{baseUrl}}/adherents/3/conversations",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -39,7 +39,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/adherents/1/conversations",
+              "raw": "{{baseUrl}}/adherents/2/conversations",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -119,7 +119,7 @@
             "description": "Attendu : 200, événement nouveau-message sur conversation-1 dans Pusher.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"auteur_id\": 1,\n  \"texte\": \"Convocation samedi 14 h\"\n}",
+              "raw": "{\n  \"auteur_id\": 2,\n  \"texte\": \"Convocation samedi 14 h\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -152,7 +152,7 @@
             "description": "Attendu : 403 PAS_MODERATEUR (EX-MSG-01).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"auteur_id\": 2,\n  \"texte\": \"Je peux écrire ?\"\n}",
+              "raw": "{\n  \"auteur_id\": 3,\n  \"texte\": \"Je peux écrire ?\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -185,7 +185,7 @@
             "description": "Attendu : 200 (EX-MSG-02, tout membre écrit).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"auteur_id\": 2,\n  \"texte\": \"Qui me prend samedi ?\"\n}",
+              "raw": "{\n  \"auteur_id\": 3,\n  \"texte\": \"Qui me prend samedi ?\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -195,7 +195,7 @@
           }
         },
         {
-          "name": "OK · Julie répond en citant le message 1",
+          "name": "OK · Julie répond en citant le message 3 de Kevin",
           "request": {
             "method": "POST",
             "header": [
@@ -215,10 +215,10 @@
                 "messages"
               ]
             },
-            "description": "Cite le message 2 (celui de Kevin dans le groupe). Adapter l'id si besoin.",
+            "description": "Cite le message 3 (celui de Kevin dans le groupe). Attendu : 200.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"auteur_id\": 1,\n  \"texte\": \"Moi, à 13 h 45 !\",\n  \"message_cite_id\": 2\n}",
+              "raw": "{\n  \"auteur_id\": 2,\n  \"texte\": \"Moi, à 13 h 45 !\",\n  \"message_cite_id\": 3\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -251,7 +251,7 @@
             "description": "Attendu : 403 MESSAGE_VIDE.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"auteur_id\": 1,\n  \"texte\": \"   \"\n}",
+              "raw": "{\n  \"auteur_id\": 2,\n  \"texte\": \"   \"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -276,20 +276,20 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/messages/3/supprimer",
+              "raw": "{{baseUrl}}/messages/4/supprimer",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "messages",
-                "3",
+                "4",
                 "supprimer"
               ]
             },
-            "description": "Kevin (2) essaie de supprimer le message 3 de Julie dans le groupe. Attendu : 403 PAS_AUTEUR (EX-MSG-04).",
+            "description": "Kevin (3) essaie de supprimer le message 4 de Julie dans le groupe. Attendu : 403 PAS_AUTEUR (EX-MSG-04).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"demandeur_id\": 2\n}",
+              "raw": "{\n  \"demandeur_id\": 3\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -322,7 +322,7 @@
             "description": "Attendu : 200 et événement message-supprime ; le message devient « Message supprimé ».",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"demandeur_id\": 1\n}",
+              "raw": "{\n  \"demandeur_id\": 2\n}",
               "options": {
                 "raw": {
                   "language": "json"
