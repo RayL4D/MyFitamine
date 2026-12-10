@@ -41,6 +41,7 @@ cp frontend/.env.example frontend/.env.local
 
 docker compose up -d --build
 docker compose exec backend php spark migrate --all
+docker compose exec backend php spark db:seed DemoMessagerie   # données de démo de la messagerie
 ```
 
 Le premier lancement prend quelques minutes (téléchargement des images, `composer install`, `npm install`).
@@ -91,7 +92,7 @@ docs/
 
 | Partie | Responsable | Branche | Documentation |
 |---|---|---|---|
-| … | … | … | … |
+| Messagerie | Rayan LADRAIT | `feat/RL_Messagerie_0001` | [docs/INTERFACE-MESSAGERIE.md](docs/INTERFACE-MESSAGERIE.md) |
 
 Pour contribuer ou intégrer une partie déjà commencée : [docs/CONTRIBUER.md](docs/CONTRIBUER.md).
 Librairies utilisées et justification : registre des librairies (Google Docs du groupe).
