@@ -40,6 +40,7 @@
 .pastille { flex: none; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--rouge); color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
 .ligne.non-lue .apercu { color: var(--bleu-nuit); font-weight: 600; }
 .ligne.non-lue .ligne-date { color: var(--bleu-fort); font-weight: 600; }
+.bouton-nouveau { width: 32px; height: 32px; color: var(--bleu-fort); border: 1px solid var(--bleu-fort); }
 .titre-section { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .nouveau-groupe { width: min(480px, 100%); max-height: calc(100dvh - 32px); }
 .modale-entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

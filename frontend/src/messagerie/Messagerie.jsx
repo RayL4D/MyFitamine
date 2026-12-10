@@ -151,7 +151,7 @@ function Messagerie({ moi, onChanger }) {
         <p className="aide">Un canal est créé pour chaque groupe du club. Seul·es les modérateur·rices du canal y publient.</p>
         <div className="titre-section">
           <h3>Groupes de discussion</h3>
-          <button className="bouton-lien" onClick={() => setCreation(true)}><Plus size={14} />Nouveau groupe</button>
+          <button className="bouton-icone bouton-nouveau" onClick={() => setCreation(true)} aria-label="Nouveau groupe" title="Nouveau groupe"><Plus size={20} /></button>
         </div>
         <ListeConversations items={groupes} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
         {groupes.length === 0 && <p className="aide">Aucun groupe pour l'instant. Créez-en un pour discuter avec d'autres adhérent·es.</p>}
