@@ -47,4 +47,12 @@ $routes->group('api', static function ($routes) {
     $routes->post('evenements', 'Api\Agenda::creer');
     $routes->put('evenements/(:num)', 'Api\Agenda::modifier/$1');
     $routes->patch('evenements/(:num)/annuler', 'Api\Agenda::annuler/$1');
+
+    // PropositionPartagee
+    $routes->post('proposition/etat/(:num)', 'Api\PropositionPartagee::changer_etat/$1');
+    $routes->get('proposition/(:num)', 'Api\PropositionPartagee::lire/$1');
+    $routes->get('proposition/droits/(:num)/(:num)', 'Api\PropositionPartagee::droits/$1/$2');
+    $routes->get('proposition/yjs/(:num)', 'Api\PropositionPartagee::yjs/$1');
+    $routes->post('proposition/sauvegarde/(:num)', 'Api\PropositionPartagee::sauvegarde/$1');
+
 });
