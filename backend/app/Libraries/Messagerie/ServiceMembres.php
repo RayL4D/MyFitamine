@@ -17,7 +17,7 @@ class ServiceMembres
     }
 
     /**
-     * Canal créé par un membre du bureau, éventuellement rattaché à un groupe du club.
+     * Canal par défaut d'un groupe du club, créé à la création du groupe par un membre du bureau.
      * @param int[] $idsMembres     membres du canal
      * @param int[] $idsModerateurs parmi eux, au moins un·e modérateur·rice
      * @return array{erreurs: Erreur[], id: int|null}

@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bell, BellOff, Plus, RefreshCw } from 'lucide-react'
-import { getAdherentsMessagerie, getConversations, marquerLu } from './api'
+import { getConversations, marquerLu } from './api'
 import { pusher } from './pusher'
 import Conversation from './Conversation'
 import NouveauGroupe from './NouveauGroupe'
-import NouveauCanal from './NouveauCanal'
 import { dateCourte, initiales, nomCourt } from './outils'
 import { activerPush, permissionPush, raisonIndisponible } from './notifications'
 import './Messagerie.css'
@@ -51,12 +50,6 @@ function Messagerie({ moi, onChanger }) {
   const [permission, setPermission] = useState(permissionPush)
   const [erreurPush, setErreurPush] = useState('')
   const [creation, setCreation] = useState(false)
-  const [creationCanal, setCreationCanal] = useState(false)
-  const [estBureau, setEstBureau] = useState(false) // seul le bureau crée des canaux (EX-MSG-01)
-
-  useEffect(() => {
-    getAdherentsMessagerie().then((liste) => setEstBureau(liste.some((a) => Number(a.id) === moi.id && Number(a.est_bureau) === 1)))
-  }, [moi.id])
 
   useEffect(() => {
     getConversations(moi.id).then(setConversations)
@@ -82,10 +75,8 @@ function Messagerie({ moi, onChanger }) {
 
   async function groupeCree(idConv) {
     setCreation(false)
-    setCreationCanal(false)
     const liste = await getConversations(moi.id)
     setConversations(liste)
-    // On l'ouvre si on en fait partie (un membre du bureau peut créer un canal sans en être membre)
     if (liste.some((c) => Number(c.id) === idConv)) ouvrir(idConv)
   }
 
@@ -166,12 +157,8 @@ function Messagerie({ moi, onChanger }) {
         </div>
         <h2>Messagerie</h2>
         <BandeauNotifications permission={permission} erreur={erreurPush} onActiver={activerNotifications} />
-        <div className="titre-section">
-          <h3>Canaux</h3>
-          {estBureau && <button className="bouton-icone bouton-nouveau" onClick={() => setCreationCanal(true)} aria-label="Nouveau canal" title="Nouveau canal"><Plus size={20} /></button>}
-        </div>
-        <ListeConversations items={canaux} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
-        <p className="aide">Chaque groupe du club a son canal, et le canal Annonces est réservé au bureau. Seul·es les modérateur·rices y publient.</p>
+        <ListeConversations titre="Canaux" items={canaux} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
+        <p className="aide">Un canal est créé automatiquement pour chaque groupe du club, et le canal Annonces est réservé au bureau. Seul·es les modérateur·rices y publient.</p>
         <div className="titre-section">
           <h3>Groupes de discussion</h3>
           <button className="bouton-icone bouton-nouveau" onClick={() => setCreation(true)} aria-label="Nouveau groupe" title="Nouveau groupe"><Plus size={20} /></button>
@@ -186,7 +173,6 @@ function Messagerie({ moi, onChanger }) {
           : <p className="vide">Choisissez une conversation.</p>}
       </section>
       {creation && <NouveauGroupe moi={moi} onFermer={() => setCreation(false)} onCree={groupeCree} />}
-      {creationCanal && <NouveauCanal moi={moi} onFermer={() => setCreationCanal(false)} onCree={groupeCree} />}
     </div>
   )
 }

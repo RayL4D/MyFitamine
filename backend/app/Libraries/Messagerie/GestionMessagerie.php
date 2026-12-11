@@ -47,12 +47,6 @@ class GestionMessagerie
         return $this->service->creerGroupe($idCreateur, $nom, $idsMembres);
     }
 
-    /** Groupes du club (avec leurs membres) pour créer leur canal */
-    public function getGroupesDuClub(): array
-    {
-        return $this->depot->groupes();
-    }
-
     /** Membres d'une conversation, modérateur·rices en premier */
     public function getMembres(int $idConversation): array
     {
@@ -60,8 +54,8 @@ class GestionMessagerie
     }
 
     /**
-     * EX-MSG-01 : un membre du bureau crée un canal (par exemple le canal par défaut d'un nouveau groupe du club).
-     * Les autres parties peuvent l'appeler à la création d'un groupe ou d'une équipe.
+     * EX-MSG-01 : canal par défaut d'un groupe ou d'une équipe, créé automatiquement par la partie
+     * qui crée le groupe. Le membre du bureau qui crée le groupe choisit les membres et au moins un·e modérateur·rice.
      * @return array{erreurs: Erreur[], id: int|null}
      */
     public function creerCanal(int $idCreateur, string $nom, array $idsMembres, array $idsModerateurs, ?int $idGroupe = null): array

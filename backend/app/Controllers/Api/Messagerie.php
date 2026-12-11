@@ -107,31 +107,10 @@ class Messagerie extends BaseController
         return $this->repondre($resultat['erreurs'])->setJSON(['ok' => $resultat['erreurs'] === [], 'erreurs' => $resultat['erreurs'], 'id' => $resultat['id']]);
     }
 
-    /** GET /api/messagerie/groupes : groupes du club et leurs membres */
-    public function groupes()
-    {
-        return $this->response->setJSON($this->messagerie->getGroupesDuClub());
-    }
-
     /** GET /api/conversations/{id}/membres */
     public function membres(int $idConversation)
     {
         return $this->response->setJSON($this->messagerie->getMembres($idConversation));
-    }
-
-    /** POST /api/canaux  { createur_id, nom, membres: [], moderateurs: [], groupe_id? } → { ok, erreurs, id } */
-    public function creerCanal()
-    {
-        $corps    = $this->request->getJSON(true) ?? [];
-        $resultat = $this->messagerie->creerCanal(
-            (int) ($corps['createur_id'] ?? 0),
-            (string) ($corps['nom'] ?? ''),
-            array_map('intval', (array) ($corps['membres'] ?? [])),
-            array_map('intval', (array) ($corps['moderateurs'] ?? [])),
-            isset($corps['groupe_id']) ? (int) $corps['groupe_id'] : null
-        );
-
-        return $this->repondre($resultat['erreurs'])->setJSON(['ok' => $resultat['erreurs'] === [], 'erreurs' => $resultat['erreurs'], 'id' => $resultat['id']]);
     }
 
     /** POST /api/conversations/{id}/moderateurs  { demandeur_id, adherent_id } */

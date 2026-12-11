@@ -136,16 +136,6 @@ class DepotMessagerie
             ->get()->getResultArray();
     }
 
-    /** Groupes du club avec leurs membres, pour pré-remplir un nouveau canal */
-    public function groupes(): array
-    {
-        $groupes = $this->db->table('groupes')->select('id, nom, type, responsable_id')->orderBy('nom')->get()->getResultArray();
-        $membres = $this->db->table('groupe_membres')->select('groupe_id, adherent_id')->get()->getResultArray();
-
-        return array_map(static fn (array $g) => [...$g, 'membres' => array_map('intval', array_column(
-            array_filter($membres, static fn (array $m) => (int) $m['groupe_id'] === (int) $g['id']), 'adherent_id'))], $groupes);
-    }
-
     public function groupe(int $idGroupe): ?array
     {
         return $this->db->table('groupes')->where('id', $idGroupe)->get()->getRowArray();

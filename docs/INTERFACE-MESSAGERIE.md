@@ -61,7 +61,7 @@ Réinitialiser : `php spark migrate:refresh --all`, puis `php spark db:seed Demo
 
 | Action | Groupe de discussion | Canal |
 |---|---|---|
-| Créer | Tout·e adhérent·e (nom de 1 à 100 caractères, au moins une autre personne ; le ou la créateur·rice en fait partie) | Membre du bureau : il choisit les membres et au moins un·e modérateur·rice. Le canal par défaut d'un groupe du club garde son `groupe_id`. Le canal « Annonces » (`est_annonces`) réunit tout le monde, seul le bureau y écrit |
+| Créer | Tout·e adhérent·e (nom de 1 à 100 caractères, au moins une autre personne ; le ou la créateur·rice en fait partie) | Automatique à la création d'un groupe ou d'une équipe du club : le membre du bureau qui crée le groupe choisit les membres et au moins un·e modérateur·rice (`GestionMessagerie::creerCanal`, le canal garde son `groupe_id`). Le canal « Annonces » (`est_annonces`) réunit tout le monde, seul le bureau y écrit |
 | Membres | Tout membre ajoute ou retire quelqu'un | Un·e modérateur·rice nomme d'autres modérateur·rices (dans Annonces : uniquement des membres du bureau) |
 | Quitter | Tout le monde, à tout moment | Tout le monde, à tout moment |
 | Lire | Membre | Membre |
@@ -126,8 +126,6 @@ Base : `http://localhost:8080/api` (côté React, appeler simplement `/api/...` 
 | POST | `/adherents/{id}/abonnements-push` | Abonnement du navigateur (`{ endpoint, keys: { p256dh, auth } }`) | Idem |
 | GET | `/messagerie/adherents` | – | Adhérent·es que l'on peut ajouter à un groupe (`id`, `prenom`, `nom`) |
 | POST | `/conversations` | `{ "createur_id": 3, "nom": "Sortie bowling", "membres": [2, 6] }` | `200 { ok: true, erreurs: [], id: 3 }` ou `403` (`NOM_INVALIDE`, `MEMBRES_MANQUANTS`, `ADHERENT_INCONNU`) ; chaque membre reçoit l'événement Pusher `nouvelle-conversation` sur la chaîne `adherent-{id}` |
-| GET | `/messagerie/groupes` | – | Groupes du club et leurs membres (pour pré-remplir un canal) |
-| POST | `/canaux` | `{ "createur_id": 1, "nom": "Équipe U15", "membres": [1, 7, 8], "moderateurs": [1], "groupe_id": 2 }` | `200 { ok, erreurs, id }` ou `403` (`PAS_BUREAU`, `NOM_INVALIDE`, `MEMBRES_MANQUANTS`, `MODERATEUR_MANQUANT`, `GROUPE_INCONNU`, `ADHERENT_INCONNU`) |
 | GET | `/conversations/{id}/membres` | – | Membres (`id`, `prenom`, `nom`, `est_bureau`, `est_moderateur`) |
 | POST | `/conversations/{id}/membres` | `{ "demandeur_id": 3, "adherent_id": 6 }` | Groupe uniquement (`RESERVE_AUX_GROUPES`, `PAS_MEMBRE`, `DEJA_MEMBRE`) |
 | POST | `/conversations/{id}/membres/{adherent}/retirer` | `{ "demandeur_id": 3 }` | Groupe uniquement (`CIBLE_PAS_MEMBRE`…) |
