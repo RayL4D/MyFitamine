@@ -24,7 +24,7 @@ class DepotMessagerie
     public function conversationsDe(int $idAdherent): array
     {
         return $this->db->table('participations p')
-            ->select("c.id, c.nom, c.type, p.est_moderateur, p.notifications_actives,
+            ->select("c.id, c.nom, c.type, c.est_annonces, p.est_moderateur, p.notifications_actives,
                       (SELECT COUNT(*) FROM participations x WHERE x.conversation_id = c.id) AS nb_membres,
                       (SELECT COUNT(*) FROM participations x WHERE x.conversation_id = c.id AND x.est_moderateur) AS nb_moderateurs,
                       d.id AS dernier_id, d.auteur_id AS dernier_auteur_id, d.date_envoi AS dernier_date,
@@ -131,9 +131,64 @@ class DepotMessagerie
     /** Adhérent·es que l'on peut ajouter à un groupe (hors comptes supprimés) */
     public function adherents(): array
     {
-        return $this->db->table('adherents')->select('id, prenom, nom')
+        return $this->db->table('adherents')->select('id, prenom, nom, est_bureau')
             ->where('deleted_at', null)->orderBy('prenom')->orderBy('nom')
             ->get()->getResultArray();
+    }
+
+    public function groupe(int $idGroupe): ?array
+    {
+        return $this->db->table('groupes')->where('id', $idGroupe)->get()->getRowArray();
+    }
+
+    /** Membres d'une conversation (rôle compris), pour le panneau « Membres » */
+    public function membres(int $idConversation): array
+    {
+        return $this->db->table('participations p')
+            ->select('a.id, a.prenom, a.nom, a.est_bureau, p.est_moderateur')
+            ->join('adherents a', 'a.id = p.adherent_id')
+            ->where('p.conversation_id', $idConversation)
+            ->orderBy('p.est_moderateur', 'DESC')->orderBy('a.prenom')->orderBy('a.nom')
+            ->get()->getResultArray();
+    }
+
+    /** @return int[] */
+    public function idsMembres(int $idConversation): array
+    {
+        return array_map('intval', array_column(
+            $this->db->table('participations')->select('adherent_id')->where('conversation_id', $idConversation)->get()->getResultArray(), 'adherent_id'));
+    }
+
+    public function creerCanal(string $nom, array $idsMembres, array $idsModerateurs, ?int $idGroupe): int
+    {
+        $this->db->transStart();
+        $this->db->table('conversations')->insert(['nom' => $nom, 'type' => 'canal', 'groupe_id' => $idGroupe]);
+        $id = (int) $this->db->insertID();
+        $this->db->table('participations')->insertBatch(array_map(static fn (int $idAdherent) => [
+            'conversation_id' => $id, 'adherent_id' => $idAdherent, 'est_moderateur' => in_array($idAdherent, $idsModerateurs, true),
+        ], $idsMembres));
+        $this->db->transComplete();
+
+        return $id;
+    }
+
+    public function nommerModerateur(int $idConversation, int $idAdherent): void
+    {
+        $this->db->table('participations')->where(['conversation_id' => $idConversation, 'adherent_id' => $idAdherent])->update(['est_moderateur' => true]);
+    }
+
+    /** Le nouveau membre arrive « à jour » : les anciens messages ne comptent pas comme non lus */
+    public function ajouterParticipation(int $idConversation, int $idAdherent): void
+    {
+        $dernier = $this->db->table('messages')->selectMax('id')->where('conversation_id', $idConversation)->get()->getRow('id');
+        $this->db->table('participations')->insert([
+            'conversation_id' => $idConversation, 'adherent_id' => $idAdherent, 'est_moderateur' => false, 'dernier_lu_id' => $dernier,
+        ]);
+    }
+
+    public function retirerParticipation(int $idConversation, int $idAdherent): void
+    {
+        $this->db->table('participations')->where(['conversation_id' => $idConversation, 'adherent_id' => $idAdherent])->delete();
     }
 
     /** @param int[] $ids @return int[] ceux qui existent */

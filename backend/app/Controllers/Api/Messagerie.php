@@ -107,6 +107,44 @@ class Messagerie extends BaseController
         return $this->repondre($resultat['erreurs'])->setJSON(['ok' => $resultat['erreurs'] === [], 'erreurs' => $resultat['erreurs'], 'id' => $resultat['id']]);
     }
 
+    /** GET /api/conversations/{id}/membres */
+    public function membres(int $idConversation)
+    {
+        return $this->response->setJSON($this->messagerie->getMembres($idConversation));
+    }
+
+    /** POST /api/conversations/{id}/moderateurs  { demandeur_id, adherent_id } */
+    public function nommerModerateur(int $idConversation)
+    {
+        $corps = $this->request->getJSON(true) ?? [];
+
+        return $this->repondre($this->messagerie->nommerModerateur((int) ($corps['demandeur_id'] ?? 0), $idConversation, (int) ($corps['adherent_id'] ?? 0)));
+    }
+
+    /** POST /api/conversations/{id}/membres  { demandeur_id, adherent_id } */
+    public function ajouterMembre(int $idConversation)
+    {
+        $corps = $this->request->getJSON(true) ?? [];
+
+        return $this->repondre($this->messagerie->ajouterMembre((int) ($corps['demandeur_id'] ?? 0), $idConversation, (int) ($corps['adherent_id'] ?? 0)));
+    }
+
+    /** POST /api/conversations/{id}/membres/{adherent}/retirer  { demandeur_id } */
+    public function retirerMembre(int $idConversation, int $idAdherent)
+    {
+        $corps = $this->request->getJSON(true) ?? [];
+
+        return $this->repondre($this->messagerie->retirerMembre((int) ($corps['demandeur_id'] ?? 0), $idConversation, $idAdherent));
+    }
+
+    /** POST /api/conversations/{id}/quitter  { adherent_id } */
+    public function quitter(int $idConversation)
+    {
+        $corps = $this->request->getJSON(true) ?? [];
+
+        return $this->repondre($this->messagerie->quitterConversation((int) ($corps['adherent_id'] ?? 0), $idConversation));
+    }
+
     /** 200 si tout va bien, 403 avec la liste des erreurs sinon */
     private function repondre(array $erreurs)
     {
