@@ -25,6 +25,18 @@ export const getClePubliquePush = () => lire('/push/cle-publique')
 export const abonnerPush = (idAdherent, abonnement) => poster(`/adherents/${idAdherent}/abonnements-push`, abonnement)
 export const getAdherentsMessagerie = () => lire('/messagerie/adherents')
 export const creerGroupe = (idCreateur, nom, membres) => poster('/conversations', { createur_id: idCreateur, nom, membres })
+export const getGroupesDuClub = () => lire('/messagerie/groupes')
+export const getMembres = (idConversation) => lire(`/conversations/${idConversation}/membres`)
+export const creerCanal = (idCreateur, nom, membres, moderateurs, idGroupe) =>
+  poster('/canaux', { createur_id: idCreateur, nom, membres, moderateurs, groupe_id: idGroupe })
+export const nommerModerateur = (idConversation, idDemandeur, idAdherent) =>
+  poster(`/conversations/${idConversation}/moderateurs`, { demandeur_id: idDemandeur, adherent_id: idAdherent })
+export const ajouterMembre = (idConversation, idDemandeur, idAdherent) =>
+  poster(`/conversations/${idConversation}/membres`, { demandeur_id: idDemandeur, adherent_id: idAdherent })
+export const retirerMembre = (idConversation, idDemandeur, idAdherent) =>
+  poster(`/conversations/${idConversation}/membres/${idAdherent}/retirer`, { demandeur_id: idDemandeur })
+export const quitterConversation = (idConversation, idAdherent) =>
+  poster(`/conversations/${idConversation}/quitter`, { adherent_id: idAdherent })
 export const marquerLu = (idConversation, idAdherent) => poster(`/conversations/${idConversation}/lu`, { adherent_id: idAdherent })
 export const changerNotifications = (idConversation, idAdherent, actives) =>
   poster(`/conversations/${idConversation}/notifications`, { adherent_id: idAdherent, actives })

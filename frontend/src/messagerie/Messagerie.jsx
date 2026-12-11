@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bell, BellOff, Plus, RefreshCw } from 'lucide-react'
-import { getConversations, marquerLu } from './api'
+import { getAdherentsMessagerie, getConversations, marquerLu } from './api'
 import { pusher } from './pusher'
 import Conversation from './Conversation'
 import NouveauGroupe from './NouveauGroupe'
+import NouveauCanal from './NouveauCanal'
 import { dateCourte, initiales, nomCourt } from './outils'
 import { activerPush, permissionPush, raisonIndisponible } from './notifications'
 import './Messagerie.css'
 
 // Comptes de démo (mêmes id que les seeders DemoSocle, DemoMessagerie et DemoSondages)
 const ADHERENTS = [
-  { id: 2, nom: 'Julie Lemoine', role: 'Modératrice du canal Équipe Seniors' },
+  { id: 2, nom: 'Julie Lemoine', role: 'Bureau · Modératrice du canal Équipe Seniors' },
   { id: 3, nom: 'Kevin Simon', role: 'Adhérent' },
+  { id: 6, nom: 'Hugo Dubois', role: 'Adhérent' },
   // Ajoutés pour les sondages (canal Équipe U15 de DemoSondages)
-  { id: 1, nom: 'Marc Dupont', role: 'Modérateur du canal Équipe U15' },
+  { id: 1, nom: 'Marc Dupont', role: 'Bureau · Modérateur du canal Équipe U15' },
   { id: 7, nom: 'Léa Martin', role: 'Joueuse U15 (14 ans)' },
   { id: 8, nom: 'Nathan Moreau', role: 'Joueur U15 (15 ans)' },
 ]
@@ -49,6 +51,12 @@ function Messagerie({ moi, onChanger }) {
   const [permission, setPermission] = useState(permissionPush)
   const [erreurPush, setErreurPush] = useState('')
   const [creation, setCreation] = useState(false)
+  const [creationCanal, setCreationCanal] = useState(false)
+  const [estBureau, setEstBureau] = useState(false) // seul le bureau crée des canaux (EX-MSG-01)
+
+  useEffect(() => {
+    getAdherentsMessagerie().then((liste) => setEstBureau(liste.some((a) => Number(a.id) === moi.id && Number(a.est_bureau) === 1)))
+  }, [moi.id])
 
   useEffect(() => {
     getConversations(moi.id).then(setConversations)
@@ -64,10 +72,21 @@ function Messagerie({ moi, onChanger }) {
   }, [moi.id])
 
   // Groupe créé : on recharge la liste et on l'ouvre
+  const recharger = () => getConversations(moi.id).then(setConversations)
+
+  // Après avoir quitté une conversation : on revient à la liste
+  function conversationQuittee() {
+    fermer()
+    recharger()
+  }
+
   async function groupeCree(idConv) {
     setCreation(false)
-    setConversations(await getConversations(moi.id))
-    ouvrir(idConv)
+    setCreationCanal(false)
+    const liste = await getConversations(moi.id)
+    setConversations(liste)
+    // On l'ouvre si on en fait partie (un membre du bureau peut créer un canal sans en être membre)
+    if (liste.some((c) => Number(c.id) === idConv)) ouvrir(idConv)
   }
 
   // Notifications déjà autorisées : on rattache ce navigateur au compte choisi
@@ -147,8 +166,12 @@ function Messagerie({ moi, onChanger }) {
         </div>
         <h2>Messagerie</h2>
         <BandeauNotifications permission={permission} erreur={erreurPush} onActiver={activerNotifications} />
-        <ListeConversations titre="Canaux" items={canaux} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
-        <p className="aide">Un canal est créé pour chaque groupe du club. Seul·es les modérateur·rices du canal y publient.</p>
+        <div className="titre-section">
+          <h3>Canaux</h3>
+          {estBureau && <button className="bouton-icone bouton-nouveau" onClick={() => setCreationCanal(true)} aria-label="Nouveau canal" title="Nouveau canal"><Plus size={20} /></button>}
+        </div>
+        <ListeConversations items={canaux} idActive={idActive} moi={moi} onOuvrir={ouvrir} />
+        <p className="aide">Chaque groupe du club a son canal, et le canal Annonces est réservé au bureau. Seul·es les modérateur·rices y publient.</p>
         <div className="titre-section">
           <h3>Groupes de discussion</h3>
           <button className="bouton-icone bouton-nouveau" onClick={() => setCreation(true)} aria-label="Nouveau groupe" title="Nouveau groupe"><Plus size={20} /></button>
@@ -159,10 +182,11 @@ function Messagerie({ moi, onChanger }) {
 
       <section className="zone">
         {active
-          ? <Conversation key={active.id} conv={active} moi={moi} onRetour={fermer} onNotifications={surNotifications} />
+          ? <Conversation key={active.id} conv={active} moi={moi} onRetour={fermer} onNotifications={surNotifications} onModifie={recharger} onQuitte={conversationQuittee} />
           : <p className="vide">Choisissez une conversation.</p>}
       </section>
       {creation && <NouveauGroupe moi={moi} onFermer={() => setCreation(false)} onCree={groupeCree} />}
+      {creationCanal && <NouveauCanal moi={moi} onFermer={() => setCreationCanal(false)} onCree={groupeCree} />}
     </div>
   )
 }

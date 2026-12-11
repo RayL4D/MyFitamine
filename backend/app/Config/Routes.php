@@ -18,6 +18,13 @@ $routes->group('api', static function ($routes) {
     $routes->post('conversations/(:num)/lu', 'Api\Messagerie::lu/$1');
     $routes->get('messagerie/adherents', 'Api\Messagerie::adherents');
     $routes->post('conversations', 'Api\Messagerie::creerGroupe');
+    $routes->get('messagerie/groupes', 'Api\Messagerie::groupes');
+    $routes->post('canaux', 'Api\Messagerie::creerCanal');
+    $routes->get('conversations/(:num)/membres', 'Api\Messagerie::membres/$1');
+    $routes->post('conversations/(:num)/membres', 'Api\Messagerie::ajouterMembre/$1');
+    $routes->post('conversations/(:num)/membres/(:num)/retirer', 'Api\Messagerie::retirerMembre/$1/$2');
+    $routes->post('conversations/(:num)/moderateurs', 'Api\Messagerie::nommerModerateur/$1');
+    $routes->post('conversations/(:num)/quitter', 'Api\Messagerie::quitter/$1');
 
     // Vote
     $routes->get('votes', 'Api\Vote::index');

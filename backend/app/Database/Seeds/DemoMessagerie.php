@@ -16,9 +16,16 @@ class DemoMessagerie extends Seeder
         $kevin = 3;
 
         $this->db->table('conversations')->insertBatch([
-            ['id' => 1, 'nom' => 'Équipe Seniors', 'type' => 'canal'],
-            ['id' => 2, 'nom' => 'Covoiturage Seniors', 'type' => 'groupe'],
+            ['id' => 1, 'nom' => 'Équipe Seniors', 'type' => 'canal', 'groupe_id' => 1, 'est_annonces' => false],
+            ['id' => 2, 'nom' => 'Covoiturage Seniors', 'type' => 'groupe', 'groupe_id' => null, 'est_annonces' => false],
+            ['id' => 4, 'nom' => 'Annonces', 'type' => 'canal', 'groupe_id' => null, 'est_annonces' => true],
         ]);
+
+        // Canal Annonces (EX-MSG-01) : tous les adhérent·es le lisent, seul le bureau y écrit
+        $adherents = $this->db->table('adherents')->select('id, est_bureau')->where('deleted_at', null)->get()->getResultArray();
+        $this->db->table('participations')->insertBatch(array_map(static fn (array $a) => [
+            'conversation_id' => 4, 'adherent_id' => (int) $a['id'], 'est_moderateur' => (bool) $a['est_bureau'],
+        ], $adherents));
 
         $this->db->table('participations')->insertBatch([
             // Canal de l'équipe Seniors : Julie modératrice, les autres membres de l'équipe en lecture
@@ -50,6 +57,10 @@ class DemoMessagerie extends Seeder
              'texte' => 'Je peux ramener le gâteau pour après le match.', 'date_envoi' => $il_y_a(50)],
             ['id' => 6, 'conversation_id' => 2, 'auteur_id' => $julie, 'message_cite_id' => 5, 'supprime' => false,
              'texte' => 'Super, merci Kevin !', 'date_envoi' => $il_y_a(45)],
+
+            // Canal Annonces : message du bureau (Marc)
+            ['id' => 7, 'conversation_id' => 4, 'auteur_id' => 1, 'message_cite_id' => null, 'supprime' => false,
+             'texte' => "Assemblée générale de l'association le samedi 19 décembre à 18 h, salle municipale. Venez nombreux !", 'date_envoi' => $il_y_a(180)],
         ]);
 
         // Au départ de la démo, tout est lu : les compteurs de non-lus partent de 0

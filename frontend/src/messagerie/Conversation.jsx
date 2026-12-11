@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, BellOff, ChevronLeft, Copy, Lock, Plus, Reply, SendHorizontal, Trash2, X } from 'lucide-react'
+import { Bell, BellOff, ChevronLeft, Copy, Lock, Plus, Reply, SendHorizontal, Trash2, Users, X } from 'lucide-react'
+import PanneauMembres from './PanneauMembres'
 import { changerNotifications, getMessages, publierMessage, supprimerMessage } from './api'
 import { pusher } from './pusher'
 import { copierTexte, ecranTactile, heure, initiales, libelleJour, nomCourt } from './outils'
@@ -12,7 +13,8 @@ import { melanger } from '../sondages/fil'
 const estVrai = (valeur) => Number(valeur) === 1
 
 /* ---------- Une conversation : messages en temps réel, envoi, réponse, suppression ---------- */
-export default function Conversation({ conv, moi, onRetour, onNotifications }) {
+export default function Conversation({ conv, moi, onRetour, onNotifications, onModifie, onQuitte }) {
+  const [panneau, setPanneau] = useState(false)
   const [messages, setMessages] = useState([])
   const [texte, setTexte] = useState('')
   const [cite, setCite] = useState(null)
@@ -123,6 +125,9 @@ export default function Conversation({ conv, moi, onRetour, onNotifications }) {
           <strong>{conv.nom}</strong>
           <small>{sousTitre}</small>
         </div>
+        <button className="bouton-icone bouton-membres" onClick={() => setPanneau(true)} aria-label="Membres" title="Membres">
+          <Users size={22} />
+        </button>
         <button className="bouton-icone bouton-cloche" onClick={basculerNotifications}
           aria-label={notifsActives ? 'Couper les notifications' : 'Réactiver les notifications'}
           title={notifsActives ? 'Couper les notifications' : 'Réactiver les notifications'}>
@@ -223,7 +228,7 @@ export default function Conversation({ conv, moi, onRetour, onNotifications }) {
           </div>
         </form>
       ) : (
-        <p className="lecture-seule"><Lock size={18} />Seul·es les modérateur·rices du canal peuvent publier.</p>
+        <p className="lecture-seule"><Lock size={18} />{estVrai(conv.est_annonces) ? 'Seul le bureau publie dans le canal Annonces.' : 'Seul·es les modérateur·rices du canal peuvent publier.'}</p>
       )}
 
       {feuille && (
@@ -247,6 +252,7 @@ export default function Conversation({ conv, moi, onRetour, onNotifications }) {
       {aSupprimer && (
         <ConfirmationSuppression message={aSupprimer} onConfirmer={() => supprimer(aSupprimer)} onAnnuler={() => setASupprimer(null)} />
       )}
+      {panneau && <PanneauMembres conv={conv} moi={moi} onFermer={() => setPanneau(false)} onModifie={() => onModifie?.()} onQuitte={() => onQuitte?.()} />}
     </div>
   )
 }

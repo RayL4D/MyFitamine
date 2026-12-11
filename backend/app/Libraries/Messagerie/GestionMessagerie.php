@@ -10,16 +10,15 @@ class GestionMessagerie
 {
     private DepotMessagerie $depot;
     private ServiceMessages $service;
+    private ServiceMembres $membres;
 
     public function __construct()
     {
         $this->depot   = new DepotMessagerie();
-        $this->service = new ServiceMessages(
-            $this->depot,
-            new VerificateurMessagerie(),
-            new DiffuseurPusher(),
-            new NotificateurPush($this->depot)
-        );
+        $verificateur  = new VerificateurMessagerie();
+        $diffuseur     = new DiffuseurPusher();
+        $this->service = new ServiceMessages($this->depot, $verificateur, $diffuseur, new NotificateurPush($this->depot));
+        $this->membres = new ServiceMembres($this->depot, $verificateur, $diffuseur);
     }
 
     public function getConversations(int $idAdherent): array
@@ -46,6 +45,52 @@ class GestionMessagerie
     public function creerGroupe(int $idCreateur, string $nom, array $idsMembres): array
     {
         return $this->service->creerGroupe($idCreateur, $nom, $idsMembres);
+    }
+
+    /** Groupes du club (avec leurs membres) pour créer leur canal */
+    public function getGroupesDuClub(): array
+    {
+        return $this->depot->groupes();
+    }
+
+    /** Membres d'une conversation, modérateur·rices en premier */
+    public function getMembres(int $idConversation): array
+    {
+        return $this->depot->membres($idConversation);
+    }
+
+    /**
+     * EX-MSG-01 : un membre du bureau crée un canal (par exemple le canal par défaut d'un nouveau groupe du club).
+     * Les autres parties peuvent l'appeler à la création d'un groupe ou d'une équipe.
+     * @return array{erreurs: Erreur[], id: int|null}
+     */
+    public function creerCanal(int $idCreateur, string $nom, array $idsMembres, array $idsModerateurs, ?int $idGroupe = null): array
+    {
+        return $this->membres->creerCanal($idCreateur, $nom, $idsMembres, $idsModerateurs, $idGroupe);
+    }
+
+    /** @return Erreur[] */
+    public function nommerModerateur(int $idDemandeur, int $idConversation, int $idAdherent): array
+    {
+        return $this->membres->nommerModerateur($idDemandeur, $idConversation, $idAdherent);
+    }
+
+    /** @return Erreur[] */
+    public function ajouterMembre(int $idDemandeur, int $idConversation, int $idAdherent): array
+    {
+        return $this->membres->ajouterMembre($idDemandeur, $idConversation, $idAdherent);
+    }
+
+    /** @return Erreur[] */
+    public function retirerMembre(int $idDemandeur, int $idConversation, int $idAdherent): array
+    {
+        return $this->membres->retirerMembre($idDemandeur, $idConversation, $idAdherent);
+    }
+
+    /** @return Erreur[] */
+    public function quitterConversation(int $idAdherent, int $idConversation): array
+    {
+        return $this->membres->quitter($idAdherent, $idConversation);
     }
 
     /** @return Erreur[] liste vide si le message est publié */

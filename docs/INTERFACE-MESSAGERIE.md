@@ -61,7 +61,9 @@ Réinitialiser : `php spark migrate:refresh --all`, puis `php spark db:seed Demo
 
 | Action | Groupe de discussion | Canal |
 |---|---|---|
-| Créer | Tout·e adhérent·e (nom de 1 à 100 caractères, au moins une autre personne ; le ou la créateur·rice en fait partie) | Automatique, un canal par groupe du club |
+| Créer | Tout·e adhérent·e (nom de 1 à 100 caractères, au moins une autre personne ; le ou la créateur·rice en fait partie) | Membre du bureau : il choisit les membres et au moins un·e modérateur·rice. Le canal par défaut d'un groupe du club garde son `groupe_id`. Le canal « Annonces » (`est_annonces`) réunit tout le monde, seul le bureau y écrit |
+| Membres | Tout membre ajoute ou retire quelqu'un | Un·e modérateur·rice nomme d'autres modérateur·rices (dans Annonces : uniquement des membres du bureau) |
+| Quitter | Tout le monde, à tout moment | Tout le monde, à tout moment |
 | Lire | Membre | Membre |
 | Publier | Tout membre | Modérateur·rice uniquement |
 | Supprimer un message | Son auteur·rice | Son auteur·rice ou un·e modérateur·rice |
@@ -124,6 +126,13 @@ Base : `http://localhost:8080/api` (côté React, appeler simplement `/api/...` 
 | POST | `/adherents/{id}/abonnements-push` | Abonnement du navigateur (`{ endpoint, keys: { p256dh, auth } }`) | Idem |
 | GET | `/messagerie/adherents` | – | Adhérent·es que l'on peut ajouter à un groupe (`id`, `prenom`, `nom`) |
 | POST | `/conversations` | `{ "createur_id": 3, "nom": "Sortie bowling", "membres": [2, 6] }` | `200 { ok: true, erreurs: [], id: 3 }` ou `403` (`NOM_INVALIDE`, `MEMBRES_MANQUANTS`, `ADHERENT_INCONNU`) ; chaque membre reçoit l'événement Pusher `nouvelle-conversation` sur la chaîne `adherent-{id}` |
+| GET | `/messagerie/groupes` | – | Groupes du club et leurs membres (pour pré-remplir un canal) |
+| POST | `/canaux` | `{ "createur_id": 1, "nom": "Équipe U15", "membres": [1, 7, 8], "moderateurs": [1], "groupe_id": 2 }` | `200 { ok, erreurs, id }` ou `403` (`PAS_BUREAU`, `NOM_INVALIDE`, `MEMBRES_MANQUANTS`, `MODERATEUR_MANQUANT`, `GROUPE_INCONNU`, `ADHERENT_INCONNU`) |
+| GET | `/conversations/{id}/membres` | – | Membres (`id`, `prenom`, `nom`, `est_bureau`, `est_moderateur`) |
+| POST | `/conversations/{id}/membres` | `{ "demandeur_id": 3, "adherent_id": 6 }` | Groupe uniquement (`RESERVE_AUX_GROUPES`, `PAS_MEMBRE`, `DEJA_MEMBRE`) |
+| POST | `/conversations/{id}/membres/{adherent}/retirer` | `{ "demandeur_id": 3 }` | Groupe uniquement (`CIBLE_PAS_MEMBRE`…) |
+| POST | `/conversations/{id}/moderateurs` | `{ "demandeur_id": 2, "adherent_id": 3 }` | Canal uniquement (`PAS_MODERATEUR`, `DEJA_MODERATEUR`, `PAS_BUREAU` dans Annonces) |
+| POST | `/conversations/{id}/quitter` | `{ "adherent_id": 3 }` | Idem (`PAS_MEMBRE`) |
 | POST | `/conversations/{id}/lu` | `{ "adherent_id": 3 }` | Idem (la conversation est lue : `non_lus` repasse à 0) |
 | POST | `/conversations/{id}/notifications` | `{ "adherent_id": 3, "actives": false }` | Idem (couper / réactiver pour cet·te adhérent·e) |
 
@@ -270,3 +279,13 @@ Fichiers d'environnement à créer soi-même (non versionnés) :
 - `frontend/.env.local` : `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER`
 
 Les identifiants Pusher sont à demander à Rayan (ne pas les publier sur Git).
+
+### Créer le canal d'un nouveau groupe depuis une autre partie (EX-MSG-01)
+
+La partie qui crée un groupe ou une équipe du club peut créer son canal par défaut en une ligne :
+
+```php
+(new \App\Libraries\Messagerie\GestionMessagerie())->creerCanal($idMembreDuBureau, 'Équipe U13', $idsMembres, $idsModerateurs, $idGroupe);
+```
+
+Le socle commun n'a pas de rôle « administrateur » : en attendant, c'est le bureau qui en a les droits.
