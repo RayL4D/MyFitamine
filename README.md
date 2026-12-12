@@ -23,9 +23,11 @@ Chemin d'une modification : `feat/...` → Pull Request vers `alpha` → vérifi
 
 ## Installation : deux possibilités
 
+Le guide complet (prérequis, configuration, test sur téléphone, problèmes fréquents) est dans le Google Drive du projet : **MyFitamine_GuideInstallation** (référence MYF-GI-01). Pour une installation ou une démonstration, utilisez la branche `master`, récupérée par défaut par `git clone`.
+
 | | Avec Docker | Sans Docker |
 |---|---|---|
-| Pour qui | La machine des démonstrations et des vérifications sur `alpha` | Le développement de chaque partie |
+| Pour qui | La machine des démonstrations (branche `master`) et des vérifications sur `alpha` | Le développement de chaque partie |
 | À installer | Git, Docker Desktop | Git, PHP 8.2, Composer, Node LTS, MySQL (WAMP ou XAMPP) |
 | Base de données | Conteneur `db` (créé automatiquement) | Votre MySQL local, base `myfitamine` à créer |
 
@@ -56,13 +58,17 @@ Lancement, dans deux terminaux :
 # Terminal 1 : API sur http://localhost:8080
 cd backend
 composer install
+php spark key:generate             # une seule fois : clé de chiffrement des documents (ne jamais la régénérer)
+php spark push:cles                # une seule fois : copier les 2 lignes VAPID affichées dans backend/.env
 php spark migrate --all
-php spark db:seed DemoSocle        # personnes et groupes de démo communs
-php spark db:seed DemoMessagerie   # données de démo de la messagerie
-php spark db:seed DemoSondages     # sondages de la messagerie (après DemoMessagerie)
-php spark db:seed DemoVote         # données de démo des votes
-php spark db:seed DemoPaiements    # tarifs, cotisations et paiements de démo
-php spark db:seed DemoAgenda       # événements de démo (semaine en cours et suivantes)
+php spark db:seed DemoSocle                 # personnes et groupes de démo communs (toujours en premier)
+php spark db:seed DemoMessagerie            # données de démo de la messagerie
+php spark db:seed DemoSondages              # sondages de la messagerie (après DemoMessagerie)
+php spark db:seed DemoVote                  # données de démo des votes
+php spark db:seed DemoPropositionPartagee   # proposition partagée de démo
+php spark db:seed DemoPaiements             # tarifs, cotisations et paiements de démo
+php spark db:seed DemoAgenda                # événements de démo (semaine en cours et suivantes)
+php spark db:seed DemoDocuments             # documents de démo (chiffrés avec la clé ci-dessus)
 php spark serve
 
 # Terminal 2 : application sur http://localhost:5173
@@ -83,15 +89,22 @@ Dans `backend/.env`, mettre : `hostname = db`, `username = myfitamine`, `passwor
 
 ```bash
 docker compose up -d --build
+
+# Une seule fois : clé de chiffrement des documents (ne jamais la régénérer)
+# et clés des notifications push (copier les 2 lignes VAPID affichées dans backend/.env)
+docker compose exec backend php spark key:generate
+docker compose exec backend php spark push:cles
+docker compose restart backend
+
 docker compose exec backend php spark migrate --all
-docker compose exec backend php spark db:seed DemoSocle
-docker compose exec backend php spark db:seed DemoMessagerie   # données de démo de la messagerie
-docker compose exec backend php spark db:seed DemoSondages     # sondages de la messagerie
-docker compose exec backend php spark db:seed DemoVote         # données de démo des votes
-docker compose exec backend php spark db:seed DemoPaiements    # données de démo des paiements
-docker compose exec backend php spark db:seed DemoAgenda       # données de démo de l'agenda
-php spark db:seed DemoPaiements    # tarifs, cotisations et paiements de démo
-php spark db:seed DemoAgenda       # événements de démo (semaine en cours et suivantes)
+docker compose exec backend php spark db:seed DemoSocle                 # toujours en premier
+docker compose exec backend php spark db:seed DemoMessagerie
+docker compose exec backend php spark db:seed DemoSondages              # après DemoMessagerie
+docker compose exec backend php spark db:seed DemoVote
+docker compose exec backend php spark db:seed DemoPropositionPartagee
+docker compose exec backend php spark db:seed DemoPaiements
+docker compose exec backend php spark db:seed DemoAgenda
+docker compose exec backend php spark db:seed DemoDocuments
 ```
 
 Le premier lancement prend quelques minutes (téléchargement des images, `composer install`, `npm install`).
@@ -102,6 +115,7 @@ Le premier lancement prend quelques minutes (téléchargement des images, `compo
 | API | http://localhost:8080/api |
 | phpMyAdmin | http://localhost:8081 (myfitamine / myfitamine) |
 | MySQL depuis le PC | `localhost:3307` |
+| Serveur d'édition partagée (Proposition partagée) | `ws://localhost:1235` |
 
 > Si un port est déjà pris, arrêtez ce qui l'utilise (`php spark serve`, `npm run dev` lancé hors Docker, Apache de WAMP…).
 
@@ -126,7 +140,9 @@ docker compose exec backend php spark push:cles               # générer les cl
 docker compose exec frontend npm install <paquet>            # ajouter une librairie JS
 ```
 
-Après un `git pull` qui ajoute des librairies : `docker compose exec backend composer install` et `docker compose restart frontend`.
+Après un `git pull` qui ajoute des librairies ou des tables : `docker compose exec backend composer install`, `docker compose exec frontend npm install` puis `docker compose exec backend php spark migrate --all`.
+
+Avant une démonstration, pour retrouver les données de démo d'origine : `docker compose exec backend php spark migrate:refresh -f`, puis les seeders dans l'ordre ci-dessus (DemoSocle en premier). Cela efface aussi les abonnements aux notifications : les réactiver ensuite sur le téléphone.
 
 Avec Docker, les librairies PHP (`vendor/`) sont dans un volume Docker pour aller plus vite : le dossier `backend/vendor` de votre disque n'est pas utilisé par l'application.
 
