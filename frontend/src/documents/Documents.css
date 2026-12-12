@@ -1,0 +1,155 @@
+/*
+ * Styles de la partie Documents. Toutes les classes commencent par « doc- » (ou sont sous .doc)
+ * pour ne pas gêner les autres parties : les styles CSS s'appliquent à toute la page.
+ * Couleurs communes : variables de src/App.css. Couleurs propres (charte) : ci-dessous.
+ */
+.doc {
+  --doc-vert: #2E7D32;
+  --doc-vert-clair: #E6F4E7;
+  --doc-orange: #9A5B00;
+  --doc-orange-clair: #FFF3DC;
+  --doc-rayon: 10px;
+  min-height: 100%;
+  background: var(--surface-alt);
+  color: var(--encre);
+}
+.doc h1 { font-size: 24px; line-height: 32px; color: var(--bleu-nuit); margin: 0 0 8px; }
+.doc h2 { font-size: 18px; margin: 24px 0 8px; }
+
+/* ---------- « Connecté en tant que » (connexion simulée) ---------- */
+.doc-compte { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--trait); font-size: 13px; color: var(--encre-douce); }
+.doc-compte select { height: 32px; max-width: 100%; border: 1px solid var(--trait-fort); border-radius: 4px; background: var(--surface); color: var(--encre); padding: 0 8px; font: inherit; }
+
+/* ---------- Navigation interne de la partie ---------- */
+.doc-navigation { display: flex; gap: 4px; overflow-x: auto; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--trait); }
+.doc-navigation button { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--encre-douce); font: inherit; cursor: pointer; white-space: nowrap; }
+.doc-navigation button:hover { background: var(--bleu-clair); }
+.doc-navigation button.doc-actif { background: var(--bleu-clair); color: var(--bleu-nuit); font-weight: 700; }
+
+.doc-page { max-width: 960px; margin: 0 auto; padding: 24px 16px 96px; }
+
+/* ---------- Boutons ---------- */
+.doc-btn-icone { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--trait); background: var(--surface); color: var(--encre); cursor: pointer; flex-shrink: 0; }
+.doc-btn-icone:hover { background: var(--bleu-clair); }
+.doc-btn-icone:disabled { opacity: .45; cursor: not-allowed; }
+.doc-btn-principal { background: var(--bleu-fort); border-color: var(--bleu-fort); color: #FFF; }
+.doc-btn-principal:hover { background: var(--bleu-nuit); }
+.doc-btn-danger { color: var(--rouge); border-color: var(--rouge); }
+.doc-btn-danger:hover { background: var(--rouge-clair); }
+.doc-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+.doc-lien { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; color: var(--bleu-fort); font: inherit; cursor: pointer; margin-bottom: 16px; }
+.doc :focus-visible { outline: 2px solid var(--bleu-fort); outline-offset: 2px; }
+
+/* ---------- Titres et listes ---------- */
+.doc-titre-page { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+.doc-titre-section { display: flex; align-items: center; gap: 8px; color: var(--bleu-nuit); }
+.doc-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.doc-aide { color: var(--encre-douce); }
+
+.doc-officiels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.doc-carte-officielle { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; text-align: left; font: inherit; color: var(--encre); cursor: pointer; border-radius: var(--doc-rayon); background: var(--bleu-clair); border: 1px solid var(--bleu); border-left: 5px solid var(--bleu-nuit); }
+.doc-carte-officielle:hover { box-shadow: 0 4px 14px rgba(31, 78, 121, .18); }
+.doc-carte-officielle small { color: var(--encre-douce); }
+
+.doc-filtres { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.doc-filtre { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--trait-fort); background: var(--surface); font: inherit; color: var(--encre); cursor: pointer; }
+.doc-filtre.doc-actif { background: var(--bleu-fort); border-color: var(--bleu-fort); color: #FFF; }
+
+.doc-recherche { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--trait-fort); border-radius: 8px; }
+.doc-recherche input { flex: 1; border: 0; outline: 0; font: inherit; background: none; }
+
+.doc-liste { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.doc-ligne { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: left; font: inherit; color: var(--encre); cursor: pointer; background: var(--surface); border: 1px solid var(--trait); border-radius: var(--doc-rayon); }
+.doc-ligne:hover { border-color: var(--bleu-fort); }
+.doc-icone { color: var(--bleu-fort); flex-shrink: 0; }
+.doc-ligne-texte { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.doc-ligne-texte small, .doc-carte small { color: var(--encre-douce); }
+
+.doc-carte { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--doc-rayon); padding: 14px 16px; }
+.doc-carte p { margin: 8px 0 0; }
+.doc-carte-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.doc-carte-retard { border-left: 5px solid var(--rouge); }
+.doc-reponse { background: var(--surface-alt); padding: 8px 10px; border-radius: 8px; }
+.doc-reponse-supprime { background: var(--rouge-clair); border-left: 4px solid var(--rouge); }
+
+/* ---------- Badges ---------- */
+.doc-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.doc-badge-info { background: var(--bleu-clair); color: var(--bleu-nuit); }
+.doc-badge-ok { background: var(--doc-vert-clair); color: var(--doc-vert); }
+.doc-badge-attente { background: var(--doc-orange-clair); color: var(--doc-orange); }
+.doc-badge-danger { background: var(--rouge-clair); color: var(--rouge); }
+.doc-badge-neutre { background: var(--surface-alt); color: var(--encre-douce); }
+.doc-badge-officiel { background: var(--bleu-nuit); color: #FFF; }
+
+/* ---------- Tableaux ---------- */
+.doc-tableau-cadre { overflow-x: auto; }
+.doc-tableau { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--doc-rayon); overflow: hidden; }
+.doc-tableau th, .doc-tableau td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--trait); }
+.doc-tableau th { background: var(--bleu-clair); color: var(--bleu-nuit); }
+.doc-verifie { display: flex; align-items: center; gap: 4px; color: var(--doc-vert); margin-top: 2px; }
+
+/* ---------- Onglets de l'espace bureau ---------- */
+.doc-onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--trait); margin-bottom: 16px; }
+.doc-onglets button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; font: inherit; color: var(--encre-douce); cursor: pointer; }
+.doc-onglets button.doc-actif { color: var(--bleu-fort); border-bottom-color: var(--bleu-fort); font-weight: 700; }
+
+/* ---------- Blocs d'information ---------- */
+.doc-info { background: var(--bleu-clair); color: var(--bleu-nuit); padding: 10px 12px; border-radius: 8px; margin: 0 0 12px; }
+.doc-erreur { background: var(--rouge-clair); color: var(--rouge); padding: 10px 12px; border-radius: 8px; margin: 0; }
+.doc-bloc { padding: 12px 14px; border-radius: var(--doc-rayon); margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+.doc-bloc p { margin: 0; }
+.doc-bloc-ok { flex-direction: row; align-items: center; background: var(--doc-vert-clair); color: var(--doc-vert); }
+.doc-bloc-attention { background: var(--doc-orange-clair); color: var(--encre); border: 1px solid #E8C27A; }
+.doc-bloc-attention svg { color: var(--doc-orange); }
+.doc-bloc-danger { background: var(--rouge-clair); color: var(--rouge); }
+.doc-bloc-titre { display: flex; align-items: center; gap: 8px; }
+.doc-personnes { margin: 0; padding-left: 20px; }
+
+/* ---------- Formulaires et fenêtres ---------- */
+.doc-fenetre-fond { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(30, 35, 41, .45); }
+.doc-fenetre { width: 100%; max-width: 600px; max-height: 92vh; overflow-y: auto; padding: 20px; border-radius: 14px; background: var(--surface); color: var(--encre); }
+.doc-fenetre-entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.doc-fenetre-entete h2 { margin: 0; }
+
+.doc-formulaire { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.doc-formulaire label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 15px; }
+.doc-formulaire input, .doc-formulaire select, .doc-formulaire textarea { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--trait-fort); border-radius: 8px; background: var(--surface); color: var(--encre); }
+.doc-formulaire label.doc-case, label.doc-case { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+label.doc-case input { width: 18px; height: 18px; }
+.doc-compteur { font-weight: 400; color: var(--encre-douce); }
+.doc-rouge { color: var(--rouge); }
+
+/* ---------- Floutage des visages ---------- */
+.doc-floutage { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--trait); border-radius: var(--doc-rayon); background: var(--surface-alt); }
+.doc-floutage-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.doc-floutage canvas { width: 100%; height: auto; border-radius: 8px; cursor: crosshair; touch-action: none; background: #000; }
+.doc-floutage small { color: var(--encre-douce); font-weight: 400; }
+
+/* ---------- Mes données ---------- */
+.doc-fiche { display: flex; flex-direction: column; padding: 0; }
+.doc-fiche-ligne { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--trait); }
+.doc-fiche-ligne:last-child { border-bottom: 0; }
+.doc-fiche-ligne span { color: var(--encre-douce); }
+.doc-lecture-seule { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+
+/* ---------- Accès refusé, message ---------- */
+.doc-vide { text-align: center; padding: 60px 16px; color: var(--encre-douce); }
+.doc-vide svg { color: var(--rouge); }
+.doc-message { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 110; display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 10px; background: var(--doc-vert); color: #FFF; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 700px) {
+  .doc-page { padding: 16px 12px 96px; }
+  .doc h1 { font-size: 21px; }
+  .doc-titre-page { flex-direction: column; align-items: stretch; }
+  .doc-titre-page .doc-actions { justify-content: flex-start; }
+  .doc-titre-page > .doc-btn-principal { position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 60; width: 56px; height: 56px; box-shadow: 0 6px 16px rgba(31, 78, 121, .35); }
+  .doc-btn-icone { width: 44px; height: 44px; }
+  .doc-officiels { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .doc-carte-officielle { min-width: 75%; scroll-snap-align: start; }
+  .doc-ligne { flex-wrap: wrap; }
+  .doc-fenetre-fond { align-items: flex-end; padding: 0; }
+  .doc-fenetre { max-width: none; border-radius: 16px 16px 0 0; max-height: 90vh; }
+  .doc-formulaire input, .doc-formulaire select, .doc-formulaire textarea { font-size: 16px; }
+  .doc-message { bottom: calc(88px + env(safe-area-inset-bottom)); width: calc(100% - 32px); justify-content: center; }
+}

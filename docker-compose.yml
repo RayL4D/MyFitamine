@@ -73,7 +73,23 @@ services:
     ports:
       - "8081:80"
 
+  collab-server:
+    image: node:lts-slim
+    restart: unless-stopped
+    depends_on:
+      - backend
+    working_dir: /app
+    environment:
+      API_URL: http://backend/api/proposition
+    ports:
+      - "127.0.0.1:1235:1234"
+    volumes:
+      - ./collab-server:/app
+      - collab-node-modules:/app/node_modules
+    command: sh -c "npm ci && node server.js"
+
 volumes:
   db-data:
   backend-vendor:
   frontend-node-modules:
+  collab-node-modules:

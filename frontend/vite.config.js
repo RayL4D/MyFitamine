@@ -17,6 +17,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Service worker écrit à la main (src/sw.js) pour recevoir les notifications push
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
+      // Les modèles MediaPipe (partie Documents, ~15 Mo) sont chargés à la demande, pas mis en cache d'avance
+      injectManifest: { globIgnores: ['mediapipe/**'] },
       includeAssets: ['favicon.svg'],
       manifest: {
         name: 'MyFitamine',
@@ -33,9 +39,10 @@ export default defineConfig({
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      devOptions: { enabled: true },
+      devOptions: { enabled: true, type: 'module' },
     }),
   ],
-  server: { host: true, proxy, watch },
+  // allowedHosts : adresses https des tunnels Cloudflare (tests sur téléphone, PWA, notifications)
+  server: { host: true, proxy, watch, allowedHosts: ['.trycloudflare.com'] },
   preview: { host: true, proxy },
 })

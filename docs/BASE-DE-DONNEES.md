@@ -97,6 +97,9 @@ erDiagram
     conversations ||--o{ participations : ""
     adherents ||--o{ participations : ""
     conversations ||--o{ messages : ""
+    conversations ||--o{ sondages : ""
+    sondages ||--|{ sondage_options : ""
+    sondages ||--o{ sondage_reponses : ""
 ```
 
 | Partie | Tables propres (dans sa migration) | Liens vers le socle |
@@ -108,6 +111,7 @@ erDiagram
 | **Votes** | `parametres_association`, `votes`, `votants_autorises`, `bulletins` | `cree_par`, `adherent_id`, `groupe_id`, `proposition_id` |
 | **Propositions** | `propositions` | `groupe_id`, `auteur_id`, `modifie_par` |
 | **Messagerie** | `conversations`, `participations`, `messages` | `adherent_id`, `auteur_id` |
+| **Sondages** (dans la messagerie) | `sondages`, `sondage_options`, `sondage_reponses` | `auteur_id`, `adherent_id`, `conversation_id` |
 
 ## 5. Données de démo communes (`DemoSocle`)
 
@@ -154,6 +158,7 @@ Chaque décision reprend ce que la majorité des parties avait déjà construit.
 | 8 | Âge et minorité | Calculés par la vue `vue_adherents` à partir de `date_naissance`, jamais stockés. | Un âge stocké devient faux chaque année ; les parties Votes et Documents en ont besoin. |
 | 9 | Départ d'un adhérent | On remplit `deleted_at` au lieu de supprimer la ligne. | L'historique des messages, paiements, documents et votes reste cohérent. |
 | 10 | Conversations de la messagerie | La messagerie garde ses propres participants (`participations`) et ses modérateurs, indépendamment des groupes du socle. | Un groupe de discussion (ex. covoiturage) ne correspond pas forcément à une équipe. |
+| 11 | Sondages | Les sondages ont leurs propres tables (`sondages`, `sondage_options`, `sondage_reponses`), reliées à `conversations` : la table `messages` n'est pas modifiée. Pas de condition d'âge pour répondre. | Un sondage est consultatif et ouvert aux moins de 16 ans ; la messagerie reste inchangée (voir [INTERFACE-SONDAGES.md](INTERFACE-SONDAGES.md)). |
 
 ## 7. Ce que chaque partie doit adapter
 
@@ -165,21 +170,22 @@ Chaque décision reprend ce que la majorité des parties avait déjà construit.
 - [ ] Nouvelle migration : clé étrangère `adherents.user_id` → `users.id` (`ON DELETE SET NULL`).
 - [ ] `invitation` reste liée à `users.id`.
 
-**Paiements & Agenda**
-- [ ] Ne plus créer `adherents` : `paiements.adherent_id` et `evenements.cree_par` pointent vers le socle.
-- [ ] Créer `cotisations` (`adherent_id` unique, `tarif_id`, `formule`) et adapter la vue `v_cotisations`.
-- [ ] Remplacer `groupes_travail` et `groupe_membres` par ceux du socle : `evenements.groupe_id` → `groupes.id`, responsable → `groupes.responsable_id`.
-- [ ] Les contraintes `CHECK` se posent avec `$this->db->query(...)` dans la migration (MySQL 8.0.16 et plus, MariaDB 10.2 et plus).
+**Paiements & Agenda** : fait dans la branche `feat/KS_PaiementsAgenda_0001` (migrations `CreerPaiements` et `CreerAgenda`, voir [INTERFACE-PAIEMENTS.md](INTERFACE-PAIEMENTS.md) et [INTERFACE-AGENDA.md](INTERFACE-AGENDA.md)).
+- [x] Ne plus créer `adherents` : `paiements.adherent_id` et `evenements.cree_par` pointent vers le socle.
+- [x] Créer `cotisations` (`adherent_id` unique, `tarif_id`, `formule`) et adapter la vue `v_cotisations` (adhérents actifs seulement).
+- [x] Remplacer `groupes_travail` et `groupe_membres` par ceux du socle : `evenements.groupe_id` → `groupes.id`. Un adhérent voit les événements des groupes dont il est membre (`groupe_membres`), le bureau les voit tous.
+- [x] `role = 'bureau'` → `adherents.est_bureau` ; `evenements.annule` → `est_annule` (convention des booléens).
+- [x] Contraintes `CHECK` posées avec `$this->db->query(...)` : `paiements.montant > 0`, `evenements.fin > debut`.
 
-**Documents**
-- [ ] Ne plus créer `demo_users`, `groupes` ni `membres`.
-- [ ] `auteur_id`, `user_id`, `traitee_par`, `image_verifiee_par` → `adherents.id` ; `groupe_id` → `groupes.id`.
-- [ ] Rôle `bureau` → `adherents.est_bureau` ; `responsable` → `groupes.responsable_id` ; `mineur` et `droit_image` → `vue_adherents`. La colonne `demo` devient inutile : c'est `DemoSocle` qui fournit les profils de démo.
+**Documents** : fait dans la branche `feat/MB_Documents_0002` (migration `CreerDocuments`, voir [INTERFACE-DOCUMENTS.md](INTERFACE-DOCUMENTS.md)).
+- [x] Ne plus créer `demo_users`, `groupes` ni `membres`.
+- [x] `auteur_id`, `demandeur_id` (ex-`user_id`), `traitee_par`, `image_verifiee_par` → `adherents.id` ; `groupe_id` → `groupes.id`.
+- [x] Rôle `bureau` → `adherents.est_bureau` ; `responsable` → `groupes.responsable_id` ; `mineur` et `droit_image` → `vue_adherents`. La colonne `demo` est supprimée : c'est `DemoSocle` qui fournit les profils de démo.
 
-**Votes**
-- [ ] Ne plus créer `Adherent`, `Groupe` ni `Appartenance`. Supprimer la migration `AjouterBureauAdherent` (`est_bureau` est déjà dans le socle).
-- [ ] Âge du votant : `vue_adherents.age`.
-- [ ] `votes.proposition_id` → `propositions.id`, selon la décision 5.
+**Votes** : fait dans la branche `feat/FS_Vote_0001` (migration `CreerVote`, voir [INTERFACE-VOTE.md](INTERFACE-VOTE.md)).
+- [x] Ne plus créer `Adherent`, `Groupe` ni `Appartenance`. Supprimer la migration `AjouterBureauAdherent` (`est_bureau` est déjà dans le socle).
+- [x] Âge du votant : `vue_adherents` (âge calculé à la date de début du vote).
+- [ ] `votes.proposition_id` → `propositions.id`, selon la décision 5 : colonne prête, clé étrangère à ajouter par une nouvelle migration quand la partie Propositions sera fusionnée.
 
 **Propositions**
 - [ ] Ne plus créer `adherents`, `groupes` ni `groupe_membres`.
@@ -189,3 +195,7 @@ Chaque décision reprend ce que la majorité des parties avait déjà construit.
 **Messagerie** : fait dans la branche `feat/RL_Messagerie_0002`.
 - [x] Ne plus créer `adherents` dans `CreerMessagerie` ; clés étrangères vers le socle.
 - [x] `DemoMessagerie` : Julie = 2 (modératrice du canal Seniors), Kevin = 3.
+
+**Sondages** : fait dans la branche `feat/FS_Sondages_0001` (migration `CreerSondages`, voir [INTERFACE-SONDAGES.md](INTERFACE-SONDAGES.md)).
+- [x] Nouvelle migration, sans toucher à `CreerMessagerie` ; clés étrangères vers `conversations` et `adherents`.
+- [x] `DemoSondages` : ajoute le canal « Équipe U15 » (conversation 3 : Marc modérateur, Léa et Nathan) et 3 sondages.

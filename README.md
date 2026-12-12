@@ -45,7 +45,7 @@ cp frontend/.env.example frontend/.env.local
 
 Prérequis :
 
-- **PHP 8.2** avec les extensions `intl`, `mysqli`, `curl`, `mbstring` (sous WAMP : clic sur l'icône → PHP → Extensions PHP). Vérifier avec `php -v` et `php -m`.
+- **PHP 8.2** avec les extensions `intl`, `mysqli`, `curl`, `mbstring`, `zip` (tableur Excel des paiements) (sous WAMP : clic sur l'icône → PHP → Extensions PHP). Vérifier avec `php -v` et `php -m`.
 - **Composer** (`composer -V`), **Node LTS** (`node -v`).
 - **MySQL** démarré, avec une base vide `myfitamine` (à créer dans phpMyAdmin).
 - `backend/.env` : garder les valeurs par défaut (`localhost`, `root`, mot de passe vide), ou les adapter à votre MySQL.
@@ -57,7 +57,12 @@ Lancement, dans deux terminaux :
 cd backend
 composer install
 php spark migrate --all
-php spark db:seed DemoSocle      # personnes et groupes de démo communs
+php spark db:seed DemoSocle        # personnes et groupes de démo communs
+php spark db:seed DemoMessagerie   # données de démo de la messagerie
+php spark db:seed DemoSondages     # sondages de la messagerie (après DemoMessagerie)
+php spark db:seed DemoVote         # données de démo des votes
+php spark db:seed DemoPaiements    # tarifs, cotisations et paiements de démo
+php spark db:seed DemoAgenda       # événements de démo (semaine en cours et suivantes)
 php spark serve
 
 # Terminal 2 : application sur http://localhost:5173
@@ -80,6 +85,13 @@ Dans `backend/.env`, mettre : `hostname = db`, `username = myfitamine`, `passwor
 docker compose up -d --build
 docker compose exec backend php spark migrate --all
 docker compose exec backend php spark db:seed DemoSocle
+docker compose exec backend php spark db:seed DemoMessagerie   # données de démo de la messagerie
+docker compose exec backend php spark db:seed DemoSondages     # sondages de la messagerie
+docker compose exec backend php spark db:seed DemoVote         # données de démo des votes
+docker compose exec backend php spark db:seed DemoPaiements    # données de démo des paiements
+docker compose exec backend php spark db:seed DemoAgenda       # données de démo de l'agenda
+php spark db:seed DemoPaiements    # tarifs, cotisations et paiements de démo
+php spark db:seed DemoAgenda       # événements de démo (semaine en cours et suivantes)
 ```
 
 Le premier lancement prend quelques minutes (téléchargement des images, `composer install`, `npm install`).
@@ -110,6 +122,7 @@ docker compose exec backend php spark migrate --all          # appliquer les mig
 docker compose exec backend php spark migrate:refresh        # tout recréer
 docker compose exec backend php spark db:seed <Seeder>       # données de démo d'une partie
 docker compose exec backend composer require <paquet>        # ajouter une librairie PHP
+docker compose exec backend php spark push:cles               # générer les clés des notifications push (à copier dans backend/.env)
 docker compose exec frontend npm install <paquet>            # ajouter une librairie JS
 ```
 
@@ -139,7 +152,12 @@ docs/
 
 | Partie | Responsable | Branche | Documentation |
 |---|---|---|---|
-| … | … | … | … |
+| Messagerie | Rayan LADRAIT | `feat/RL_Messagerie_0001` | [docs/INTERFACE-MESSAGERIE.md](docs/INTERFACE-MESSAGERIE.md) |
+| Sondages (dans la messagerie) | François SINER | `feat/FS_Sondages_0001` | [docs/INTERFACE-SONDAGES.md](docs/INTERFACE-SONDAGES.md) |
+| Vote | François SINER | `feat/FS_Vote_0001` | [docs/INTERFACE-VOTE.md](docs/INTERFACE-VOTE.md) |
+| Paiements | Kevin SIMON | `feat/KS_PaiementsAgenda_0001` | [docs/INTERFACE-PAIEMENTS.md](docs/INTERFACE-PAIEMENTS.md) |
+| Agenda | Kevin SIMON | `feat/KS_PaiementsAgenda_0001` | [docs/INTERFACE-AGENDA.md](docs/INTERFACE-AGENDA.md) |
+| Documents | Matis BENASSE | `feat/MB_Documents_0002` | [docs/INTERFACE-DOCUMENTS.md](docs/INTERFACE-DOCUMENTS.md) |
 
 Pour contribuer ou intégrer une partie déjà commencée : [docs/CONTRIBUER.md](docs/CONTRIBUER.md).
 Librairies utilisées et justification : registre des librairies (Google Docs du groupe).
